@@ -1,38 +1,53 @@
-# 收录一件独立网页作品
+# 添加一件独立场景
 
 ## 文件约定
 
-每件作品使用 `pages/<slug>/`。选用简短的英文小写名称，单词之间用连字符，例如 `christmas-lake`。发布后尽量保留目录名，已有的分享链接会用到它。
+每件作品位于 `pages/<slug>/`。目录名用英文小写、数字和连字符，例如 `christmas-lake`。发布后保留目录名，已有分享链接会用到它。
 
 | 文件 | 内容 |
 | --- | --- |
-| `index.html` | 页面本体。内嵌 CSS、JavaScript、图片、字体和音频等运行资源。单独复制到空目录后，断网也能通过浏览器打开。 |
-| `preview.jpg` | 横屏预览，建议 16∶9。去掉浏览器边框和可能暴露隐私的元数据。 |
-| `README.md` | 作品标题、预览、在线入口、操作方式、浏览器限制和必要的素材来源。 |
+| `index.html` | 单独复制到空目录后也能离线打开，内嵌 CSS、脚本、图像和音频等运行资源。 |
+| `preview.jpg` | 16∶9 的真实画面，推荐 1600 × 900。去掉浏览器边框和可能暴露隐私的元数据。 |
+| `README.md` | 标题、预览、在线入口、互动方式、兼容性和素材来源。 |
 
-只提交适合公开分享的文件。工作底稿、录屏、环境配置、部署凭据和个人信息留在本地。
+只提交适合公开分享的内容。工作底稿、录屏、环境配置、部署凭据和个人信息留在本地。首页只加载压缩的缩略图，原始场景在进入时载入。
+
+## 接入场景馆
+
+场景应自动开始播放，默认静音，自行处理画面触摸并支持横竖屏切换。上、下边缘各 15% 的横向滑动以及双指横滑由播放器用于切换。给主要动作和音频开关注册监听器。
+
+```js
+window.addEventListener('scene:action', () => playEffect());
+window.addEventListener('scene:sound', event => setSoundEnabled(event.detail));
+```
+
+声音参数为布尔值。关声后请释放或暂停音频，页面隐藏时暂停渲染。新作品的独立播放按钮由生成器写入 `standalone:start` 与 `standalone:end` 之间，场景馆播放时由外层统一控制。首件作品湖畔圣诞保留自己的离线控件。
 
 ## 更新目录
 
-1. 新建作品目录，准备上面的三个文件。
-2. 在根目录 `gallery.json` 数组末尾加入一项。数组顺序决定作品编号，首页将最新作品排在最前。
+1. 在根目录 `gallery.json` 数组末尾追加一项，顺序决定作品编号。可选字段 `featured` 为 true 时加入顶部精选，`hero` 可以指定宽幅封面路径。每个语音别名只指向一个场景。
 
    ```json
    {
      "slug": "winter-sky",
      "title": "冬夜星空",
-     "description": "拖动星空，寻找冬夜里最明亮的星座。"
+     "category": "自然",
+     "description": "用指尖连起一片冬夜星座。",
+     "hint": "轻点连起星星",
+     "words": ["冬夜", "星座"],
+     "action": "连星星"
    }
    ```
 
-3. 在仓库根目录使用 Node.js 18 或更高版本生成并检查目录，无需安装依赖。
+2. 在 `assets/` 中保存同名 WebP 缩略图，再用 Node.js 18 或更高版本生成并检查目录。下面的例子使用 cwebp。
 
    ```sh
+   cwebp -resize 640 360 -q 85 pages/winter-sky/preview.jpg -o assets/winter-sky.webp
    node scripts/gallery.mjs
    node scripts/gallery.mjs --check
    ```
 
-4. 打开首页，检查封面、标题、打开链接及下载按钮。把下载的文件移到空目录，断网后重新打开，验证交互与不同屏幕尺寸。脚本只校验目录和生成结果，无法替代浏览器实测。
-5. 一起提交作品目录、`gallery.json`、生成的 `index.html` 和 `README.md`。
+3. 通过本地 HTTP 服务检查封面、语音指令、按钮、横滑、返回和下载。另将下载文件移到空目录，断网打开，测试音效、触摸和横竖屏。脚本检查文件结构和生成结果，浏览器测试单独进行。
+4. 一起提交作品目录、缩略图、`gallery.json`、生成的 `index.html` 和 `README.md`。
 
-调整首页布局时编辑 `scripts/layout.html`。生成器会覆盖根目录 `index.html` 和根 README 中标记的作品区间。
+更新界面时编辑 `scripts/layout.html`、`scripts/gallery.css`、`scripts/ui.js`、`scripts/player.js`、`scripts/input.js` 和 `scripts/start.js`。作者入口单独配置在 `scripts/site.json`。生成器会覆盖首页和 README 中标记的目录部分。

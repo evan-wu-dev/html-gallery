@@ -1,72 +1,2060 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f8f7f3">
-    <title>HTML Gallery · 单页作品集</title>
-    <meta name="description" content="收藏独立的单文件网页，在线体验或下载 HTML，随时离线打开。">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d94d30'/%3E%3Cpath stroke='white' fill='none' stroke-width='2.5' d='m12 10-6 6 6 6m8-12 6 6-6 6'/%3E%3C/svg%3E">
-    <style>
-      *{box-sizing:border-box}
-      body{margin:0 auto;padding:0 clamp(22px,6vw,110px);max-width:1660px;color:#1d2126;background:#f8f7f3;font-family:system-ui,-apple-system,"PingFang SC",sans-serif}
-      a{color:inherit;text-decoration:none}
-      a:focus-visible{outline:3px solid #c44121;outline-offset:6px}
-      svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-      header,footer,article{display:flex;justify-content:space-between;align-items:center}
-      header{padding:clamp(22px,4vh,48px) 0;border-bottom:1px solid #d9d7d1}
-      h1,header a,.actions a{display:inline-flex;align-items:center;gap:10px}
-      h1{font-size:clamp(20px,2vw,28px);letter-spacing:-.05em;margin:0;line-height:1.1}
-      h1 svg{width:1.4em;height:1.4em;color:#d64f30;stroke-width:2}
-      header a{font-size:15px;font-weight:600;gap:7px}
-      header a svg{width:15px}
-      main{padding:clamp(45px,10vh,145px) 0}
-      article{gap:clamp(32px,5vw,90px)}
-      article+article{margin-top:75px;border-top:1px solid #d9d7d1;padding-top:75px}
-      .cover{border-radius:14px;overflow:hidden;display:block;box-shadow:0 15px 32px -14px #17253e44;background:#030c21;flex:1}
-      .cover img{display:block;width:100%;height:auto;transition:transform .6s}
-      section{width:32%;min-width:320px}
-      .serial{display:flex;align-items:center;gap:13px;color:#b33c22;font:600 13px ui-monospace,monospace;letter-spacing:.11em}
-      .serial:after{content:"";height:1px;background:currentColor;width:48px}
-      h2{font-size:clamp(35px,3.7vw,65px);font-weight:670;line-height:1.25;letter-spacing:.02em;margin:20px 0 15px}
-      p{font-size:clamp(16px,1.22vw,19px);color:#515351;line-height:1.9;margin:0;max-width:26em;text-wrap:balance}
-      .actions{margin-top:clamp(24px,3vw,52px);display:flex;align-items:center;flex-wrap:wrap;gap:12px clamp(18px,2vw,32px);font-size:15px;font-weight:550}
-      .actions a{min-height:48px;gap:7px}
-      .open{color:white;background:#1d2126;padding:0 22px;border-radius:9px}
-      .open svg{margin-left:5px}
-      .download small{font-size:12px;color:#636560;font-weight:400}
-      footer{border-top:1px solid #d9d7d1;padding:25px 0 42px;color:#626461;font-size:14px;line-height:1.8}
-      @media (hover:hover){.cover:hover img{transform:scale(1.035)} .open:hover{background:#a6341d} .download:hover,header a:hover{color:#aa351d}}
-      @media(max-width:900px){
-        body{max-width:760px} article{display:block} main{padding:32px 0 42px}
-        section{margin-top:32px;width:100%;min-width:0} p{max-width:36em}
-        h2{margin:12px 0} .actions{font-size:14px;gap:12px 22px} .open{padding:0 16px}
-        article+article{padding-top:44px;margin-top:44px}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d14">
+<title>泊光 · 车机氛围馆</title>
+<meta name="description" content="为驻车时光准备的互动风景。收藏喜欢的场景，轻点、挥手或用语音切换。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23080d14'/%3E%3Cpath d='M4 23L14 7l10 16 4-7 5 7M5 28h26' stroke='%2399eee4' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<style>* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+:root {
+  color-scheme: dark;
+  --ink: #080d14;
+  --accent: #95f6e4;
+  --side: 5.15vw;
+  --gap: 1.36vw;
+  --hit: clamp(44px, 3.6vw, 62px);
+  --hero: clamp(395px, 63svh, 54vw);
+}
+body {
+  margin: 0;
+  background: var(--ink);
+  color: #f8faff;
+  font: 500 clamp(15px, 1.21vw, 23px) / 1.45 -apple-system, BlinkMacSystemFont, 'PingFang SC', system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body.immersive,
+body.modal {
+  overflow: hidden;
+}
+[hidden] {
+  display: none !important;
+}
+a,
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.48em;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.34;
+}
+i,
+[data-icon],
+svg {
+  display: block;
+  flex: none;
+}
+i {
+  font-style: normal;
+}
+svg {
+  height: 1.33em;
+  width: 1.33em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+img {
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+header,
+.top,
+.bottom,
+.tools,
+.actions,
+.bar,
+.filters,
+.pager,
+.nav,
+footer,
+.dots,
+.social {
+  display: flex;
+  align-items: center;
+}
+header,
+.top,
+.bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  top: 0;
+  height: clamp(78px, 10.7svh, 121px);
+  padding: 0 var(--side);
+  gap: clamp(35px, 5vw, 120px);
+}
+.brand {
+  gap: 0.54em;
+}
+.logo {
+  width: 2.78em;
+  height: auto;
+  stroke: none;
+}
+.brand strong {
+  letter-spacing: 0.1em;
+  font-size: 1.62em;
+  line-height: 1.14;
+}
+.nav {
+  gap: 2.45em;
+  height: 100%;
+}
+.nav button {
+  gap: 0;
+  height: 100%;
+  color: #c1cad5;
+  font-weight: 550;
+  position: relative;
+}
+.nav button.chosen {
+  color: #fff;
+}
+.nav .chosen:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% - 1.42em);
+  width: 1.25em;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 4px;
+  transform: translateX(-50%);
+}
+.tools {
+  margin-left: auto;
+  gap: 0.68em;
+  font-size: 0.94em;
+}
+.tools button,
+.disc,
+.top > button,
+.pager button,
+.close {
+  min-height: var(--hit);
+  min-width: var(--hit);
+  padding: 0 1.12em;
+  border-radius: 100px;
+  background: #18212c80;
+  border: 1px solid #ffffff36;
+  backdrop-filter: blur(17px);
+  -webkit-backdrop-filter: blur(17px);
+}
+.tools button:not(:has(span)),
+.disc,
+.pager button,
+.close {
+  padding: 0;
+}
+.tools svg {
+  width: 1.45em;
+  height: 1.45em;
+}
+#feature {
+  height: var(--hero);
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: clamp(55px, 7vh, 90px) var(--side) 0;
+  touch-action: pan-y;
+}
+.backdrop,
+#snow,
+.backdrop:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.backdrop {
+  overflow: hidden;
+  z-index: -2;
+  background: #091625;
+}
+.backdrop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 41%;
+  transition: opacity 0.42s ease;
+  opacity: 0;
+  z-index: -2;
+}
+.backdrop img.selected {
+  opacity: 1;
+}
+.backdrop:after {
+  content: '';
+  background: linear-gradient(90deg, #060e1bed 0%, #060e1b99 23%, #060e1b00 62%),
+    linear-gradient(180deg, #040c1980, transparent 23%, transparent 65%, #080d1473 84%, var(--ink));
+}
+#snow {
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 20%, #000 78%, transparent);
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  font-size: 0.91em;
+  font-weight: 600;
+}
+.eyebrow svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: currentColor;
+  stroke: none;
+}
+.eyebrow:after {
+  content: '';
+  height: 1px;
+  width: 3.3em;
+  margin-left: 0.35em;
+  background: linear-gradient(90deg, #9cfde5bb, transparent);
+}
+h1 {
+  font-size: clamp(52px, min(5.1vw, 9.5vh), 118px);
+  letter-spacing: 0.047em;
+  font-weight: 680;
+  margin: 0.21em 0 0.19em -0.038em;
+  line-height: 1.22;
+  text-shadow: 0 4px 30px #0916224d;
+}
+#line {
+  color: #dce3ed;
+  font-size: 1.05em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  margin: 0;
+  max-width: 38vw;
+  text-shadow: 0 2px 8px #030b19;
+}
+.actions {
+  gap: 0.86em;
+  margin-top: clamp(23px, 4vh, 60px);
+}
+.actions button,
+.primary {
+  height: clamp(52px, 4.1vw, 78px);
+  font-weight: 620;
+  font-size: 1.02em;
+}
+.start,
+.primary {
+  padding: 0 1.7em;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #08201e;
+  gap: 0.72em;
+}
+.start svg {
+  width: 1.12em;
+  height: 1.12em;
+  fill: currentColor;
+  stroke: none;
+}
+.disc {
+  width: clamp(52px, 4.1vw, 78px);
+  background: #1623369c;
+  border-color: #ffffff4f;
+}
+[data-do='like'][aria-pressed='true'] svg,
+[data-fav][aria-pressed='true'] svg {
+  color: #ff7385;
+  fill: currentColor;
+}
+.dots {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 1.55vh;
+}
+.dots button {
+  height: 40px;
+  padding: 0 5px;
+}
+.dots button:after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 20px;
+  background: #ffffff66;
+  transition: width 0.35s;
+}
+.dots button.selected:after {
+  width: 27px;
+  background: #fff;
+}
+.bar {
+  justify-content: space-between;
+  padding: 0 var(--side);
+  margin-bottom: clamp(15px, 2.2vh, 32px);
+}
+.filters {
+  gap: clamp(24px, 2.56vw, 65px);
+}
+.filters button {
+  font-size: 1.06em;
+  font-weight: 500;
+  color: #a4adbb;
+  min-height: 44px;
+  position: relative;
+}
+.filters .chosen {
+  color: white;
+  font-weight: 650;
+  font-size: 1.24em;
+}
+.filters .chosen:before {
+  content: '';
+  width: 4px;
+  height: 1em;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.pager {
+  gap: 0.8em;
+}
+.pager button {
+  min-width: clamp(40px, 3vw, 62px);
+  min-height: clamp(40px, 3vw, 62px);
+  border-color: #ffffff29;
+  background: #ffffff09;
+}
+.shelf {
+  display: flex;
+  gap: var(--gap);
+  padding: 3px 0 10px;
+  margin: 0 var(--side);
+  overflow: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.shelf::-webkit-scrollbar {
+  display: none;
+}
+article {
+  position: relative;
+  flex: 0 0 calc((100vw - 2 * var(--side) - 3 * var(--gap)) / 4);
+  scroll-snap-align: start;
+}
+.cover {
+  display: block;
+  border-radius: clamp(13px, 1.2vw, 27px);
+  overflow: hidden;
+  position: relative;
+  background: #112033;
+  aspect-ratio: 1.7;
+}
+.cover:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 42%, #0005 68%, #020709db);
+  border-radius: inherit;
+  border: 1px solid #ffffff1c;
+}
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.48s;
+}
+.cover b {
+  position: absolute;
+  z-index: 1;
+  left: 7%;
+  bottom: 11%;
+  font-weight: 600;
+  font-size: 1.13em;
+  letter-spacing: 0.045em;
+  text-shadow: 0 1px 6px #0008;
+}
+[data-fav] {
+  position: absolute;
+  z-index: 2;
+  top: 4%;
+  right: 2%;
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 1px 5px #010617);
+}
+[data-fav] svg {
+  fill: #0002;
+  stroke-width: 1.95;
+  width: 1.21em;
+  height: 1.21em;
+}
+#empty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  color: #c9d3df;
+  min-height: 16vh;
+  padding: 0 25px;
+}
+#empty button {
+  color: var(--accent);
+}
+footer {
+  gap: 1.65em;
+  color: #99a2af;
+  padding: clamp(15px, 2.8vh, 42px) var(--side);
+  font-size: 0.84em;
+}
+footer span {
+  margin-right: auto;
+}
+#player,
+#layer,
+#stage,
+iframe,
+.chrome {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+#player {
+  z-index: 6;
+  background: #02070f;
+  touch-action: none;
+}
+.chrome {
+  pointer-events: none;
+  background: linear-gradient(#02050a87, transparent 22%, transparent 79%, #02050aa6);
+  transition: opacity 0.4s;
+}
+.chrome button {
+  pointer-events: auto;
+}
+.quiet .chrome {
+  opacity: 0;
+}
+.quiet .chrome button {
+  pointer-events: none;
+}
+.top,
+.bottom {
+  padding: 0 3vw;
+  gap: 12px;
+}
+.bottom {
+  top: auto;
+  bottom: 0;
+  height: max(13vh, 92px);
+}
+.bottom strong {
+  display: block;
+  font-size: 1.24em;
+}
+.bottom span {
+  color: #ffffffc9;
+  display: block;
+  font-size: 0.9em;
+  margin-top: 0.3em;
+}
+.top button,
+.bottom button {
+  background: #08101d75;
+}
+.loader,
+#toast,
+#cam {
+  position: fixed;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  top: 50%;
+  border-radius: 28px;
+  padding: 12px 22px;
+  background: #111c2ae6;
+  color: #fff;
+  max-width: 90vw;
+  width: max-content;
+}
+#toast {
+  z-index: 15;
+  top: 78%;
+  pointer-events: none;
+  font-size: 16px;
+  box-shadow: 0 6px 40px #0004;
+}
+#cam {
+  top: auto;
+  bottom: 0;
+  color: var(--accent);
+  font-size: 14px;
+  border: 1px solid #7decd499;
+}
+#layer {
+  display: grid;
+  z-index: 11;
+  place-items: center;
+  background: #030812ad;
+  backdrop-filter: blur(8px);
+  padding: 18px;
+}
+#panel {
+  position: relative;
+  background: #121c29;
+  border: 1px solid #ffffff26;
+  width: min(100%, 520px);
+  border-radius: 24px;
+  max-height: 90vh;
+  overflow: auto;
+  box-shadow: 0 25px 80px #0008;
+  outline: 0;
+  font-size: 16px;
+  padding: 32px;
+}
+h2 {
+  margin: 0 33px 20px 0;
+  font-size: 25px;
+}
+#panel .close {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  min-height: 42px;
+  min-width: 42px;
+  background: #ffffff09;
+}
+#contents p {
+  color: #c4cdda;
+  line-height: 1.7;
+  margin: 12px 0;
+}
+#contents button,
+#contents a {
+  min-height: 50px;
+  padding: 12px 17px;
+  flex: auto;
+  border-radius: 14px;
+}
+#contents .primary {
+  width: 100%;
+  margin-top: 12px;
+  height: auto;
+}
+#contents small {
+  display: block;
+  color: #abbac8;
+  line-height: 1.65;
+  font-size: 14px;
+  margin-block: 14px;
+}
+.social {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.social > * {
+  background: #ffffff0e;
+  border: 1px solid #ffffff17;
+}
+#contents input {
+  user-select: text;
+  -webkit-user-select: text;
+  width: 100%;
+  border-radius: 12px;
+  color: #b6f8ed;
+  padding: 12px;
+  background: #09121f;
+  border: 1px solid #ffffff24;
+  font-size: 15px;
+}
+hr {
+  height: 1px;
+  border: 0;
+  background: #ffffff1c;
+  margin: 22px 0 18px;
+}
+@media (hover: hover) {
+  button:not(:disabled):hover,
+  a:not(.cover):hover {
+    filter: brightness(1.13);
+  }
+  .nav button:hover,
+  .filters button:hover {
+    color: white;
+  }
+  .tools button:hover,
+  .disc:hover,
+  .pager button:not(:disabled):hover {
+    background: #ffffff28;
+  }
+  .cover:hover img {
+    transform: scale(1.055);
+  }
+}
+@media (min-aspect-ratio: 2/1) and (min-width: 901px) {
+  :root {
+    --hero: 64vh;
+    --side: 4vw;
+    --hit: clamp(42px, 6vh, 56px);
+  }
+  body {
+    font-size: clamp(15px, 1.02vw, 20px);
+  }
+  header {
+    height: 13vh;
+  }
+  .actions {
+    margin-top: 3vh;
+  }
+  .actions button {
+    height: max(45px, 7vh);
+  }
+  .disc {
+    width: max(45px, 7vh);
+  }
+  .backdrop img {
+    object-fit: fill;
+    width: 88%;
+    left: 12%;
+    mask-image: linear-gradient(90deg, transparent, #000 23%);
+  }
+  article {
+    flex-basis: calc((92vw - 4 * var(--gap)) / 5);
+  }
+  .bar {
+    margin-bottom: 10px;
+  }
+  .dots {
+    bottom: 0;
+  }
+}
+@media (max-width: 1050px) {
+  :root {
+    --side: 4vw;
+  }
+  article {
+    flex-basis: calc((92vw - 2 * var(--gap)) / 3);
+  }
+}
+@media (max-width: 820px) and (orientation: landscape), (max-height: 540px) and (orientation: landscape) {
+  :root {
+    --hero: clamp(272px, 70vh, 380px);
+    --hit: 39px;
+  }
+  header,
+  .top,
+  .bottom {
+    height: 60px;
+  }
+  .brand strong {
+    font-size: 1.33em;
+  }
+  .logo {
+    width: 2.1em;
+  }
+  .tools span {
+    display: none;
+  }
+  body {
+    font-size: 14px;
+  }
+  .tools {
+    gap: 7px;
+  }
+  .tools button {
+    padding: 0;
+  }
+  .nav {
+    gap: 1.5em;
+  }
+  h1 {
+    font-size: min(9.4vh, 46px);
+  }
+  .eyebrow {
+    display: none;
+  }
+  .actions {
+    margin-top: 15px;
+  }
+  .actions button {
+    height: 42px;
+  }
+  .actions .disc {
+    width: 42px;
+  }
+  #feature {
+    padding-top: 36px;
+  }
+  .dots {
+    bottom: 0;
+  }
+  .bar {
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 580px) {
+  :root {
+    --hero: clamp(439px, 61svh, 690px);
+    --side: 5.2vw;
+    --hit: 41px;
+  }
+  header {
+    height: 72px;
+    gap: 5vw;
+  }
+  .brand {
+    gap: 5px;
+  }
+  .brand strong {
+    font-size: 1.25em;
+  }
+  .logo {
+    width: 2.21em;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .nav {
+    gap: 4vw;
+    font-size: 14px;
+  }
+  .nav button span {
+    display: none;
+  }
+
+  .tools button {
+    padding: 0;
+  }
+  .tools span,
+  header [data-do='fullscreen'],
+  .pager {
+    display: none;
+  }
+  #feature {
+    align-items: flex-end;
+    padding-bottom: 52px;
+  }
+  .backdrop img {
+    object-position: 69% 44%;
+    height: 89%;
+  }
+  .backdrop:after {
+    background: linear-gradient(#040e1ac9, transparent 24%, #080d1415 41%, #080d14e6 79%, var(--ink) 92%),
+      linear-gradient(55deg, #06102277, transparent 61%);
+  }
+  h1 {
+    font-size: 40px;
+    line-height: 1.18;
+  }
+  .eyebrow {
+    font-size: 12px;
+  }
+  #line {
+    font-size: 14px;
+    max-width: 89vw;
+  }
+  .actions {
+    margin-top: 18px;
+    gap: 11px;
+  }
+  .actions button {
+    height: 46px;
+  }
+  .disc {
+    width: 46px;
+  }
+  .dots {
+    bottom: 3px;
+  }
+  .filters {
+    justify-content: space-between;
+    width: 100%;
+    gap: 8px;
+  }
+  .filters button {
+    font-size: 15px;
+  }
+  .filters .chosen {
+    font-size: 17px;
+  }
+  .bar {
+    margin-bottom: 10px;
+  }
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding-top: 0;
+  }
+  .cover {
+    aspect-ratio: 1.38;
+  }
+  .cover b {
+    font-size: 15px;
+  }
+  .cover img {
+    object-fit: cover;
+  }
+  [data-fav] {
+    top: 0;
+    right: 0;
+  }
+  footer {
+    gap: 12px;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .backdrop img {
+    object-position: 73% 44%;
+  }
+  .top,
+  .bottom {
+    padding: 0 4vw;
+  }
+  .bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    height: 150px;
+  }
+  .bottom .tools {
+    margin-left: 0;
+  }
+  .top {
+    height: 78px;
+  }
+  #panel {
+    padding: 22px;
+  }
+  #contents button,
+  #contents a {
+    padding: 10px 13px;
+  }
+  #empty {
+    font-size: 14px;
+  }
+}
+@media (max-width: 375px) {
+  header {
+    gap: 3vw;
+  }
+  .nav {
+    gap: 2.5vw;
+  }
+  .tools {
+    gap: 3px;
+  }
+  .logo {
+    width: 1.85em;
+  }
+  .brand strong {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+  #snow {
+    display: none;
+  }
+}
+
+#feature {
+  cursor: pointer;
+}
+.loader:disabled {
+  opacity: 1;
+}
+.shelf .cover:focus-visible {
+  outline-offset: -4px;
+}
+@media (min-width: 1051px) and (min-aspect-ratio: 17/10) {
+  :root {
+    --hero: 60svh;
+  }
+  .backdrop img:not(.alt) {
+    width: calc(100% - 9vw);
+    left: 9vw;
+    object-position: 70% 34%;
+    mask-image: linear-gradient(90deg, transparent, #000 22%);
+  }
+  .backdrop img.alt {
+    object-position: 75% 50%;
+    object-fit: cover;
+  }
+  .bar {
+    margin-bottom: 1.2vh;
+  }
+  footer {
+    padding-block: 1.6vh;
+  }
+}
+@media (min-width: 1051px) and (min-aspect-ratio: 2/1) {
+  .backdrop img:not(.alt) {
+    width: min(86vw, 177vh);
+    left: auto;
+    right: 0;
+    object-fit: fill;
+  }
+  article {
+    flex-basis: calc((92vw - 4 * var(--gap)) / 5);
+  }
+  .pager button {
+    min-height: 42px;
+    min-width: 42px;
+  }
+}
+@media (min-aspect-ratio: 23/10) and (min-width: 1051px) {
+  :root {
+    --hero: 57vh;
+  }
+  .cover {
+    aspect-ratio: 1.94;
+  }
+  header {
+    height: 11vh;
+  }
+  .actions {
+    margin-top: 2.3vh;
+  }
+  .dots {
+    bottom: -8px;
+  }
+}
+@media (min-width: 761px) and (max-aspect-ratio: 6/5) {
+  :root {
+    --hero: 51vh;
+  }
+  .backdrop img {
+    object-position: 61% center;
+  }
+  #line {
+    max-width: 37vw;
+  }
+  .shelf {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .pager {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .nav {
+    gap: 8px;
+  }
+  .nav button {
+    font-size: 13px;
+  }
+  .brand .logo {
+    display: none;
+  }
+}
+@media (max-width: 1050px) and (orientation: landscape) {
+  :root {
+    --hero: clamp(248px, 58svh, 470px);
+  }
+  article {
+    flex-basis: calc((92vw - 3 * var(--gap)) / 4);
+  }
+  #line {
+    font-size: 14px;
+  }
+  .cover b {
+    font-size: 14px;
+  }
+  .bar {
+    margin-bottom: 6px;
+  }
+  footer {
+    padding: 10px var(--side);
+  }
+  .backdrop img:not(.alt) {
+    object-fit: fill;
+    width: 85%;
+    left: 15%;
+    mask-image: linear-gradient(90deg, transparent, #000 23%);
+  }
+}
+@media (min-width: 1051px) and (min-aspect-ratio: 23/10) {
+  .backdrop img:not(.alt) {
+    right: 6%;
+    width: 169vh;
+    mask-image: linear-gradient(90deg, transparent, #000 23%, #000 93%, transparent);
+  }
+  .backdrop {
+    background: linear-gradient(90deg, #081423, #08101f);
+  }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 580px) and (orientation: portrait) {
+  .backdrop img {
+    height: 85%;
+    top: 35px;
+    mask-image: linear-gradient(transparent, #000 11%);
+  }
+  .backdrop {
+    background: #061220;
+  }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  :root {
+    --hero: 56vh;
+  }
+  .actions {
+    margin-top: 10px;
+  }
+  .bar {
+    margin-bottom: 1px;
+  }
+  .cover {
+    aspect-ratio: 1.94;
+  }
+  .dots {
+    bottom: -5px;
+  }
+  .intro h1 {
+    font-size: clamp(25px, 8vh, 35px);
+  }
+  header {
+    height: 54px;
+  }
+  .backdrop img:not(.alt) {
+    width: 74%;
+    left: 22%;
+    mask-image: linear-gradient(90deg, transparent, #000 26%, #000 92%, transparent);
+  }
+}
+
+@supports not (height: 1svh) {
+  :root {
+    --hero: 60vh;
+  }
+}
+</style>
+</head>
+<body>
+<div id="gallery">
+<header>
+  <a class="brand" href="./" aria-label="泊光首页">
+    <svg class="logo" viewBox="0 0 52 42" aria-hidden="true"><defs><linearGradient id="mint" x2=".95" y2=".65"><stop stop-color="#f4ffff"/><stop offset="1" stop-color="#6ef4df"/></linearGradient></defs><g fill="none" stroke="url(#mint)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><path d="M3 26 16 7q1.5-2 3 0l14 19M17 26l10-13q1.5-2 3 0l11 13M3 27q12-4 24 0t21-1M10 34q8-2 16 .4t14 0"/></g><path d="M42 1q.8 8 8 9-7.2 1-8 9-1-8-8-9 7-1 8-9" fill="#aaf9ed"/></svg>
+    <strong>泊光</strong>
+  </a>
+  <nav class="nav"><button data-nav="all" class="chosen">场景馆</button><button data-nav="likes"><span>我的</span>收藏</button><button data-do="author"><span>关注</span>作者</button></nav>
+  <div class="tools">
+    <button data-do="voice" title="语音控制" aria-label="语音控制"><i data-icon="mic"></i><span>语音</span></button>
+    <button data-do="gesture" title="手势控制" aria-label="手势控制"><i data-icon="palm"></i><span>手势</span></button>
+    <button data-do="fullscreen" title="全屏" aria-label="全屏"><i data-icon="expand"></i></button>
+  </div>
+</header>
+<main>
+  <section class="feature" id="feature">
+    <div class="backdrop" id="backdrop"></div>
+    <canvas id="snow"></canvas>
+    <div class="intro">
+      <div class="eyebrow"><i data-icon="spark"></i>精选场景</div>
+      <h1 id="title">湖畔圣诞</h1>
+      <p id="line"></p>
+      <div class="actions">
+        <button class="start" data-do="play"><i data-icon="play"></i>进入场景</button>
+        <button class="disc" data-do="like" aria-label="收藏"><i data-icon="heart"></i></button>
+        <button class="disc" data-do="share" aria-label="分享与下载" title="分享与下载"><i data-icon="share"></i></button>
+      </div>
+    </div>
+    <div class="dots" id="dots" aria-label="切换精选场景"></div>
+  </section>
+  <section class="collection" aria-label="场景列表">
+    <div class="bar">
+      <div class="filters" id="filters"></div>
+      <div class="pager">
+        <button data-do="left" aria-label="向左浏览"><i data-icon="left"></i></button>
+        <button data-do="right" aria-label="向右浏览"><i data-icon="right"></i></button>
+      </div>
+    </div>
+    <div id="shelf" class="shelf"><article data-scene="1">
+    <a class="cover" data-open="1" href="pages/midnight/index.html">
+      <img src="assets/midnight.webp" alt="" width="640" height="360" loading="lazy"><b>跨年倒计时</b>
+    </a>
+    <button data-fav="1" aria-label="收藏跨年倒计时"><i data-icon="heart"></i></button>
+  </article>
+<article data-scene="2">
+    <a class="cover" data-open="2" href="pages/aurora/index.html">
+      <img src="assets/aurora.webp" alt="" width="640" height="360" loading="lazy"><b>极光星河</b>
+    </a>
+    <button data-fav="2" aria-label="收藏极光星河"><i data-icon="heart"></i></button>
+  </article>
+<article data-scene="3">
+    <a class="cover" data-open="3" href="pages/fireplace/index.html">
+      <img src="assets/fireplace.webp" alt="" width="640" height="360" loading="lazy"><b>雪夜壁炉</b>
+    </a>
+    <button data-fav="3" aria-label="收藏雪夜壁炉"><i data-icon="heart"></i></button>
+  </article>
+<article data-scene="4">
+    <a class="cover" data-open="4" href="pages/ocean/index.html">
+      <img src="assets/ocean.webp" alt="" width="640" height="360" loading="lazy"><b>深海鲸梦</b>
+    </a>
+    <button data-fav="4" aria-label="收藏深海鲸梦"><i data-icon="heart"></i></button>
+  </article>
+<article data-scene="5">
+    <a class="cover" data-open="5" href="pages/lion-dance/index.html">
+      <img src="assets/lion-dance.webp" alt="" width="640" height="360" loading="lazy"><b>新春舞狮</b>
+    </a>
+    <button data-fav="5" aria-label="收藏新春舞狮"><i data-icon="heart"></i></button>
+  </article>
+<article data-scene="6">
+    <a class="cover" data-open="6" href="pages/neon-rain/index.html">
+      <img src="assets/neon-rain.webp" alt="" width="640" height="360" loading="lazy"><b>雨夜霓虹</b>
+    </a>
+    <button data-fav="6" aria-label="收藏雨夜霓虹"><i data-icon="heart"></i></button>
+  </article>
+<article data-scene="7">
+    <a class="cover" data-open="7" href="pages/sunrise/index.html">
+      <img src="assets/sunrise.webp" alt="" width="640" height="360" loading="lazy"><b>海上日出</b>
+    </a>
+    <button data-fav="7" aria-label="收藏海上日出"><i data-icon="heart"></i></button>
+  </article>
+<article data-scene="8">
+    <a class="cover" data-open="8" href="pages/holy-night/index.html">
+      <img src="assets/holy-night.webp" alt="" width="640" height="360" loading="lazy"><b>平安夜礼物</b>
+    </a>
+    <button data-fav="8" aria-label="收藏平安夜礼物"><i data-icon="heart"></i></button>
+  </article>
+<article data-scene="0">
+    <a class="cover" data-open="0" href="pages/christmas-lake/index.html">
+      <img src="assets/christmas-lake.webp" alt="" width="640" height="360" loading="lazy"><b>湖畔圣诞</b>
+    </a>
+    <button data-fav="0" aria-label="收藏湖畔圣诞"><i data-icon="heart"></i></button>
+  </article></div>
+    <div id="empty" hidden><i data-icon="heart"></i><span>还没有收藏，点场景上的爱心就能存到这里。</span><button data-nav="all">去看看</button></div>
+  </section>
+</main>
+<footer><span>驻车时使用</span><button data-do="info">使用指南</button><a href="https://github.com/evan-wu-dev/html-gallery" target="_blank" rel="noopener">GitHub</a></footer>
+</div>
+<section id="player" hidden aria-label="场景播放器">
+  <div id="stage"></div>
+  <button class="loader" data-do="retry" hidden disabled>正在加载画面…</button>
+  <div class="chrome">
+    <div class="top">
+      <button data-do="back"><i data-icon="left"></i>场景馆</button>
+      <div class="tools">
+        <button data-do="voice" aria-label="语音控制"><i data-icon="mic"></i></button>
+        <button data-do="gesture" aria-label="手势控制"><i data-icon="palm"></i></button>
+        <button data-do="sound" aria-label="开启声音" aria-pressed="false"><i data-icon="mute"></i></button>
+        <button data-do="fullscreen" aria-label="全屏"><i data-icon="expand"></i></button>
+      </div>
+    </div>
+    <div class="bottom">
+      <div><strong id="playing"></strong><span id="hint"></span></div>
+      <div class="tools">
+        <button data-do="like" aria-label="收藏"><i data-icon="heart"></i></button>
+        <button data-do="share" aria-label="分享与下载"><i data-icon="share"></i></button>
+        <button data-do="prev" aria-label="上一个场景"><i data-icon="prev"></i></button>
+        <button data-do="next" aria-label="下一个场景"><i data-icon="next"></i></button>
+      </div>
+    </div>
+  </div>
+</section>
+<button id="cam" data-do="stopCamera" aria-label="关闭隔空挥手" hidden><i data-icon="palm"></i>关闭挥手</button>
+<div id="layer" hidden>
+  <section id="panel" role="dialog" aria-labelledby="heading" aria-modal="true" tabindex="-1">
+    <button class="close" data-do="close" aria-label="关闭"><i data-icon="x"></i></button>
+    <h2 id="heading"></h2>
+    <div id="contents"></div>
+  </section>
+</div>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const scenes=[{"slug":"christmas-lake","title":"湖畔圣诞","category":"节日","description":"雪落湖畔，金色灯火绕着圣诞树缓缓升起。","hint":"轻点放烟花，左右拖动旋转圣诞树","words":["圣诞树","圣诞节","圣诞"],"action":"放烟花","hero":"assets/christmas.webp","featured":true},{"slug":"midnight","title":"跨年倒计时","category":"节日","description":"在城市天际线上空，等一场零点烟花。","hint":"轻点夜空绽放烟花","words":["跨年","倒计时","新年倒计时"],"action":"放烟花"},{"slug":"aurora","title":"极光星河","category":"自然","description":"极光在夜幕中流动，流星划过天际。","hint":"轻点天空唤起流星雨","words":["极光","星空","星河","北极光"],"action":"看流星","featured":true},{"slug":"fireplace","title":"雪夜壁炉","category":"日常","description":"窗外是漫天飞雪，屋里是噼啪作响的炉火。","hint":"轻点壁炉添一把火","words":["壁炉","炉火","木屋"],"action":"添火","featured":true},{"slug":"ocean","title":"深海鲸梦","category":"自然","description":"潜入海面之下，听鲸群穿过蓝色光束。","hint":"轻点唤鲸，吹出气泡","words":["深海","海底","鲸鱼","鲸梦"],"action":"唤鲸","featured":true},{"slug":"lion-dance","title":"新春舞狮","category":"节日","description":"灯笼映红长街，醒狮跟着鼓点追逐绣球。","hint":"轻点让醒狮跃起","words":["舞狮","新春","春节","过年"],"action":"舞狮"},{"slug":"neon-rain","title":"雨夜霓虹","category":"日常","description":"城市的霓虹倒映在车窗的雨滴里。","hint":"轻点或拖动擦去水雾","words":["下雨","雨夜","霓虹","雨天"],"action":"擦窗"},{"slug":"sunrise","title":"海上日出","category":"自然","description":"在海边等第一缕晨光，也等一群飞鸟。","hint":"轻点唤起飞鸟与朝阳","words":["日出","朝阳","黎明","清晨"],"action":"唤起飞鸟"},{"slug":"holy-night","title":"平安夜礼物","category":"节日","description":"在平安夜拆一份闪着星光的礼物。","hint":"轻点打开礼物","words":["平安夜","礼物","礼盒"],"action":"拆礼物"}];
+const social={"douyin":"91176930221","xiaohongshu":"https://www.xiaohongshu.com/user/profile/634b914d0000000018029c54"};
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+const events = {
+  mic: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>',
+  palm: '<path d="M7 12V5a1.6 1.6 0 0 1 3.2 0v6-7.5a1.65 1.65 0 1 1 3.3 0V11 5a1.6 1.6 0 1 1 3.2 0v7-4.2a1.6 1.6 0 1 1 3.2 0v7.5a7 7 0 0 1-7 6.7h-1.2c-2.7 0-4.5-1.3-6-3.7L2.6 13a1.8 1.8 0 0 1 2.9-2.1L7 13.2Z"/>',
+  expand: '<path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/>',
+  shrink: '<path d="M8 4v5H3m18 0h-5V4m0 16v-5h5M3 15h5v5"/>',
+  play: '<path d="M5 4a2 2 0 0 1 3-1.76l13 8a2.1 2.1 0 0 1 0 3.52l-13 8A2 2 0 0 1 5 20Z"/>',
+  heart: '<path d="M12 21 3.8 13.2C-1.8 7.4 5.2-.4 11 4.8l1 1 1-1c5.8-5.2 12.8 2.6 7.2 8.4Z"/>',
+  share:
+    '<path d="M12 15V2m-5 5 5-5 5 5M6 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/>',
+  left: '<path d="m15 5-7 7 7 7"/>',
+  right: '<path d="m9 5 7 7-7 7"/>',
+  prev: '<path d="M5 5v14m14-14L9 12l10 7Z"/>',
+  next: '<path d="M19 5v14M5 5l10 7-10 7Z"/>',
+  sound: '<path d="M3 9h4l5-5v16l-5-5H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+  mute: '<path d="M3 9h4l5-5v16l-5-5H3zm13 1 5 5m0-5-5 5"/>',
+  spark: '<path d="M10 3q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M19 0q.4 4 5 5-4 .4-5 5-.5-4-5-5 4-.4 5-5"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  copy: '<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
+};
+function icon(name) {
+  return '<svg aria-hidden="true" viewBox="0 0 24 24">' + events[name] + '</svg>';
+}
+function paint(scope = document) {
+  scope.querySelectorAll('[data-icon]').forEach((i) => (i.innerHTML = icon(i.dataset.icon)));
+}
+function escapeText(s) {
+  return String(s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+function bindButtons(action, fn) {
+  $$('[data-do="' + action + '"]').forEach(fn);
+}
+const local = location.protocol === 'file:';
+const player = $('#player'),
+  layer = $('#layer'),
+  shelf = $('#shelf');
+const heroSlides = scenes.map((item, i) => (item.featured ? i : -1)).filter((i) => i >= 0);
+let featured = 0,
+  category = '全部场景',
+  likesOnly = false,
+  likes = new Set(),
+  current = -1,
+  toastTimer;
+try {
+  likes = new Set(JSON.parse(localStorage.getItem('park.likes') || '[]'));
+} catch {}
+const shown = () => (current < 0 ? featured : current);
+const url = (i) => 'pages/' + scenes[i].slug + '/index.html';
+const publicURL = (slug) => 'https://html.gameapi.cloud/#' + slug;
+const full = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function toast(text) {
+  clearTimeout(toastTimer);
+  $('#toast').hidden = false;
+  $('#toast').textContent = text;
+  toastTimer = setTimeout(() => ($('#toast').hidden = true), 2400);
+}
+function toggleFull() {
+  const fn = full()
+    ? document.exitFullscreen || document.webkitExitFullscreen
+    : document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+  if (!fn) return toast('浏览器未开放全屏，画面会自动铺满窗口');
+  try {
+    Promise.resolve(fn.call(full() ? document : document.documentElement)).catch(() =>
+      toast('当前浏览器未允许全屏')
+    );
+  } catch {
+    toast('当前浏览器未允许全屏');
+  }
+}
+function syncFull() {
+  bindButtons('fullscreen', (b) => {
+    b.querySelector('i').innerHTML = icon(full() ? 'shrink' : 'expand');
+    b.title = full() ? '退出全屏' : '全屏';
+    b.setAttribute('aria-label', b.title);
+  });
+}
+['fullscreenchange', 'webkitfullscreenchange'].forEach((e) => document.addEventListener(e, syncFull));
+function favUI() {
+  function set(b, i) {
+    const yes = likes.has(scenes[i].slug);
+    b.setAttribute('aria-pressed', String(yes));
+    b.title = (yes ? '取消收藏' : '收藏') + scenes[i].title;
+    b.setAttribute('aria-label', b.title);
+  }
+  bindButtons('like', (b) => set(b, shown()));
+  $$('[data-fav]').forEach((b) => set(b, +b.dataset.fav));
+}
+function favorite(i = shown()) {
+  const id = scenes[i].slug;
+  if (likes.has(id)) likes.delete(id);
+  else likes.add(id);
+  try {
+    localStorage.setItem('park.likes', JSON.stringify([...likes]));
+  } catch {
+    toast('收藏仅保留到本次关闭页面');
+  }
+  favUI();
+  if (likesOnly) filterCards(false);
+}
+function feature(i) {
+  featured = i;
+  const item = scenes[i];
+  let image = $('#hero-' + i);
+  if (!image) {
+    image = new Image();
+    image.id = 'hero-' + i;
+    image.alt = '';
+    image.fetchPriority = 'high';
+    image.src = item.hero || 'pages/' + item.slug + '/preview.jpg';
+    if (!item.hero) image.className = 'alt';
+    $('#backdrop').append(image);
+  }
+  const finish = () => {
+    if (featured !== i) return;
+    $$('.backdrop .selected').forEach((el) => el.classList.remove('selected'));
+    image.classList.add('selected');
+  };
+  if (image.complete) finish();
+  else image.onload = finish;
+  $('#title').textContent = item.title;
+  $('#line').textContent = item.description;
+  $$('#dots button').forEach((b) => {
+    b.classList.toggle('selected', +b.dataset.feature === i);
+    b.setAttribute('aria-pressed', String(+b.dataset.feature === i));
+  });
+  favUI();
+}
+function shiftFeature(n) {
+  feature(heroSlides[(heroSlides.indexOf(featured) + n + heroSlides.length) % heroSlides.length]);
+}
+function updateArrows() {
+  const max = shelf.scrollWidth - shelf.clientWidth;
+  $('.pager').hidden = max < 5;
+  $('[data-do="left"]').disabled = shelf.scrollLeft < 5;
+  $('[data-do="right"]').disabled = shelf.scrollLeft >= max - 5;
+}
+function paginate(dir) {
+  const item = shelf.querySelector('article:not([hidden])');
+  if (!item) return;
+  const stride = item.getBoundingClientRect().width + parseFloat(getComputedStyle(shelf).columnGap);
+  shelf.scrollBy({ left: dir * stride * Math.max(1, Math.round(shelf.clientWidth / stride)), behavior: 'smooth' });
+}
+function filterCards(reset = true) {
+  let count = 0;
+  $$('article').forEach((el) => {
+    const s = scenes[+el.dataset.scene];
+    el.hidden = (category !== '全部场景' && category !== s.category) || (likesOnly && !likes.has(s.slug));
+    if (!el.hidden) count++;
+  });
+  $$('.filters button').forEach((b) => {
+    b.classList.toggle('chosen', b.dataset.category === category);
+    b.setAttribute('aria-pressed', String(b.dataset.category === category));
+  });
+  $$('.nav [data-nav]').forEach((b) => {
+    const chosen = (b.dataset.nav === 'likes') === likesOnly;
+    b.classList.toggle('chosen', chosen);
+    b.setAttribute('aria-pressed', String(chosen));
+  });
+  $('#empty').hidden = count !== 0;
+  $('#empty span').textContent =
+    likesOnly && likes.size ? '这个分类还没有收藏。' : '还没有收藏，点场景上的爱心就能存到这里。';
+  if (reset) shelf.scrollLeft = 0;
+  updateArrows();
+}
+let lastFocus = null,
+  view = '';
+function dialog(kind, title, html) {
+  if (layer.hidden) lastFocus = document.activeElement;
+  if (view === 'voice') stopVoice();
+  view = kind;
+  $('#heading').textContent = title;
+  $('#contents').innerHTML = html;
+  $('#gallery').inert = player.inert = true;
+  layer.hidden = false;
+  document.body.classList.add('modal');
+  $('#panel').focus();
+}
+function dismiss() {
+  if (layer.hidden) return;
+  stopVoice();
+  view = '';
+  layer.hidden = true;
+  document.body.classList.remove('modal');
+  $('#gallery').inert = current >= 0;
+  player.inert = false;
+  if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
+  if (current >= 0) reveal();
+}
+function profiles() {
+  return (
+    '<div class="social"><button data-do="douyin">复制抖音号</button><a target="_blank" rel="noopener noreferrer" href="' +
+    escapeText(social.xiaohongshu) +
+    '">\u5c0f\u7ea2\u4e66主页 ↗</a></div>'
+  );
+}
+async function copy(text, msg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(msg);
+  } catch {
+    const input = document.createElement('input');
+    input.value = text;
+    input.readOnly = true;
+    $('#contents').append(input);
+    input.focus();
+    input.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {}
+    if (ok) input.remove();
+    toast(ok ? msg : '请长按选中的文字复制');
+  }
+}
+function share() {
+  const i = shown(),
+    s = scenes[i];
+  const link = i === 0 ? 'https://xmas.gameapi.cloud/' : publicURL(s.slug);
+  dialog(
+    'share',
+    '分享「' + s.title + '」',
+    '<p>驻车后，在车机浏览器输入</p><input readonly aria-label="场景网址" value="' +
+      link +
+      '"><div class="social"><button data-do="copy">' +
+      icon('copy') +
+      '复制网址</button><a download="' +
+      s.slug +
+      '.html" href="' +
+      url(i) +
+      '">' +
+      icon('download') +
+      '下载 HTML</a></div><small>更多场景可访问 html.gameapi.cloud</small><hr><b>关注作者，发现新场景</b>' +
+      profiles()
+  );
+}
+function initUI() {
+  $('#dots').innerHTML = heroSlides
+    .map((i) => '<button data-feature="' + i + '" aria-label="预览' + escapeText(scenes[i].title) + '"></button>')
+    .join('');
+  $('#filters').innerHTML = ['全部场景', ...new Set(scenes.map((s) => s.category))]
+    .map((c) => '<button data-category="' + escapeText(c) + '">' + escapeText(c) + '</button>')
+    .join('');
+  paint();
+  feature(0);
+  filterCards();
+  syncFull();
+  shelf.addEventListener('scroll', updateArrows, { passive: true });
+  window.addEventListener('resize', updateArrows);
+  let down;
+  $('#feature').addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('button')) down = [e.clientX, e.clientY];
+  });
+  $('#feature').addEventListener('pointercancel', () => (down = null));
+  $('#feature').addEventListener('pointerup', (e) => {
+    if (!down) return;
+    const dx = e.clientX - down[0],
+      dy = e.clientY - down[1];
+    down = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) shiftFeature(dx < 0 ? 1 : -1);
+    else if (Math.hypot(dx, dy) < 8) enter(featured);
+  });
+  const sky = $('#snow'),
+    ctx = sky.getContext('2d');
+  const dots = Array.from({ length: 96 }, (_, i) => [(i * 0.618) % 1, (i * 17.43) % 1, (i ** 2 * 0.017) % 1]);
+  let last = -100;
+  function dust(t) {
+    requestAnimationFrame(dust);
+    if (t - last < 48) return;
+    last = t;
+    if (current >= 0 || document.hidden) return;
+    const w = sky.clientWidth,
+      h = sky.clientHeight;
+    if (sky.width !== w || sky.height !== h) {
+      sky.width = w;
+      sky.height = h;
+    }
+    ctx.clearRect(0, 0, w, h);
+    if (featured !== 0 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    ctx.fillStyle = 'white';
+    for (const [x, y, z] of dots) {
+      ctx.globalAlpha = 0.2 + z * 0.5;
+      ctx.beginPath();
+      ctx.arc(
+        w * x + 9 * Math.sin(t * 0.00045 + y * 43),
+        ((y + t * 0.000031 * (1 + z)) % 1) * h,
+        z * 1.6 + 0.45,
+        0,
+        2 * Math.PI
+      );
+      ctx.fill();
+    }
+  }
+  requestAnimationFrame(dust);
+}
+
+// Each hosted scene is a standalone HTML file. Keep only the active one alive.
+let frame = null,
+  pending = null,
+  hideTimer,
+  sound = false,
+  fromGallery = false;
+function reveal() {
+  clearTimeout(hideTimer);
+  player.classList.remove('quiet');
+  hideTimer = setTimeout(() => {
+    if (!layer.hidden || (!frame && !$('.loader').disabled) || player.querySelector('button:focus-visible')) return;
+    player.classList.add('quiet');
+  }, 3900);
+}
+function eventForScene(name, detail) {
+  if (!frame) return;
+  const w = frame.contentWindow;
+  w.dispatchEvent(new w.CustomEvent('scene:' + name, { detail }));
+}
+function effect() {
+  if (current < 0) return enter(featured);
+  if (current === 0) frame?.contentWindow.wish?.();
+  else eventForScene('action');
+}
+function setSound(enabled) {
+  if (!frame) return;
+  if (enabled && !window.AudioContext && !window.webkitAudioContext) return toast('此浏览器不支持场景音效');
+  const w = frame.contentWindow;
+  if (current === 0) {
+    const toggle = w.document.querySelector('#music');
+    if (toggle && toggle.getAttribute('aria-pressed') !== String(enabled)) toggle.click();
+  } else eventForScene('sound', enabled);
+  soundUI(enabled);
+}
+function soundUI(enabled) {
+  sound = enabled;
+  bindButtons('sound', (b) => {
+    b.setAttribute('aria-pressed', String(enabled));
+    b.setAttribute('aria-label', enabled ? '关闭声音' : '开启声音');
+    b.querySelector('i').innerHTML = icon(enabled ? 'sound' : 'mute');
+  });
+}
+function teardown() {
+  pending?.abort();
+  pending = null;
+  if (frame) {
+    if (sound) setSound(false);
+    frame.remove();
+    frame = null;
+  }
+  $('#stage').replaceChildren();
+  clearTimeout(hideTimer);
+}
+function leave(historyChange = false) {
+  if (current < 0) return;
+  dismiss();
+  stopCamera();
+  teardown();
+  current = -1;
+  player.hidden = true;
+  $('#gallery').inert = false;
+  document.body.classList.remove('immersive');
+  if (!historyChange) {
+    if (fromGallery && history.state?.park) history.back();
+    else history.replaceState(null, '', location.pathname + location.search);
+  }
+  fromGallery = false;
+  favUI();
+}
+function linkScene(i) {
+  const hash = '#' + scenes[i].slug;
+  if (location.hash !== hash) {
+    if (current < 0) {
+      history.pushState({ park: true }, '', hash);
+      fromGallery = true;
+    } else history.replaceState({ park: fromGallery }, '', hash);
+  }
+}
+function step(stepBy) {
+  if (current < 0) return shiftFeature(stepBy);
+  enter((current + stepBy + scenes.length) % scenes.length);
+}
+function attachTouch(w, scene) {
+  let points = new Map(),
+    moved = false;
+  const signal = (e) => {
+    if (e.type === 'pointerdown') {
+      if (!points.size) moved = false;
+      points.set(e.pointerId, {
+        x: e.clientX,
+        y: e.clientY,
+        edge: e.clientY < w.innerHeight * 0.15 || e.clientY > w.innerHeight * 0.85,
+      });
+      reveal();
+      return;
+    }
+    if (e.type === 'pointermove') {
+      if (e.pointerType === 'mouse') reveal();
+      const p = points.get(e.pointerId);
+      if (!p || moved) return;
+      // One finger along an edge, or two fingers anywhere. The centre stays
+      // available for touching, rotating and drawing inside each scene.
+      const dx = e.clientX - p.x;
+      if (
+        (p.edge || points.size > 1) &&
+        Math.abs(dx) > Math.max(68, w.innerWidth * 0.068) &&
+        Math.abs(dx) > Math.abs(e.clientY - p.y) * 1.6
+      ) {
+        moved = dx < 0 ? 1 : -1;
       }
-      @media(prefers-reduced-motion:reduce){.cover img{transition:none}}
-    </style>
-  </head>
-  <body>
-    <header>
-      <h1><svg aria-hidden="true" viewBox="0 0 32 32"><path d="m12 4-9 5v19l20-1 6-5M9 4h20v18H9zM16 10l-3 3 3 3m6-6 3 3-3 3"/></svg>HTML Gallery</h1>
-      <a href="https://github.com/evan-wu-dev/html-gallery">GitHub<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-    </header>
-    <main aria-label="单页作品集">
-      <article>
-        <a class="cover" href="pages/christmas-lake/index.html" aria-label="打开湖畔圣诞">
-          <img src="pages/christmas-lake/preview.jpg" alt="湖畔圣诞预览" width="1600" height="900">
-        </a>
-        <section>
-          <span class="serial">Nº 001</span>
-          <h2>湖畔圣诞</h2>
-          <p>雪橇飞过月亮，金色灯带环绕圣诞树。轻点湖面，送一颗星到树顶，点亮雪山上的烟花。</p>
-          <div class="actions">
-            <a class="open" href="pages/christmas-lake/index.html">打开作品<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-            <a class="download" href="pages/christmas-lake/index.html" download="christmas-lake.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 HTML <small>1.19 MB</small></a>
-          </div>
-        </section>
-      </article>
-    </main>
-    <footer>下载 HTML 文件，即可用浏览器离线打开。</footer>
-  </body>
-</html>
+    } else {
+      points.delete(e.pointerId);
+      if (e.type === 'pointercancel') moved = false;
+      if (!points.size && moved) {
+        const dir = moved;
+        moved = false;
+        // Let the browser finish the complete touch sequence before removing its target.
+        setTimeout(() => {
+          if (frame?.contentWindow === w) step(dir);
+        }, 0);
+      }
+    }
+  };
+  ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach((event) =>
+    w.addEventListener(event, signal, { capture: true, passive: true })
+  );
+  w.addEventListener('keydown', keys, true);
+  if (scene === 0) {
+    w.document.querySelector('.controls')?.removeAttribute('tabindex');
+    const button = w.document.querySelector('#music');
+    if (button)
+      new w.MutationObserver(() => {
+        if (frame?.contentWindow === w) soundUI(button.getAttribute('aria-pressed') === 'true');
+      }).observe(button, { attributes: true, attributeFilter: ['aria-pressed'] });
+  }
+}
+async function enter(i, viaHistory = false) {
+  if (!scenes[i]) return;
+  dismiss();
+  if (local) {
+    location.assign(url(i));
+    return;
+  }
+  if (!viaHistory) linkScene(i);
+  teardown();
+  current = i;
+  player.hidden = false;
+  $('#gallery').inert = true;
+  document.body.classList.add('immersive');
+  const s = scenes[i],
+    loader = $('.loader');
+  $('#playing').textContent = s.title;
+  $('#hint').textContent = s.hint;
+  $('#stage').style.background = 'center / cover no-repeat url("pages/' + s.slug + '/preview.jpg")';
+  bindButtons('sound', (b) => (b.disabled = true));
+  loader.hidden = false;
+  loader.disabled = true;
+  loader.textContent = '正在加载画面…';
+  favUI();
+  reveal();
+  const task = new AbortController();
+  pending = task;
+  const timer = setTimeout(() => task.abort(), 20000);
+  try {
+    const response = await fetch(url(i), { signal: task.signal });
+    if (!response.ok) throw Error('Scene unavailable');
+    const html = await response.text();
+    if (task !== pending) return;
+    if (!/<canvas[ >]/i.test(html)) throw Error('Scene incomplete');
+    const child = document.createElement('iframe');
+    child.title = s.title;
+    child.allow = 'autoplay';
+    child.style.opacity = 0;
+    child.onload = () => {
+      if (task !== pending || !child.contentWindow) return;
+      frame = child;
+      bindButtons('sound', (b) => (b.disabled = false));
+      attachTouch(child.contentWindow, i);
+      child.style.opacity = 1;
+      loader.hidden = true;
+      reveal();
+    };
+    // Only local, committed entries can appear in the manifest.
+    child.srcdoc =
+      i === 0 ? html.replace('</head>', '<style>.controls{display:none!important}</style></head>') : html;
+    $('#stage').append(child);
+  } catch (e) {
+    if (task !== pending) return;
+    loader.textContent = '加载失败，轻点重试';
+    loader.disabled = false;
+    player.classList.remove('quiet');
+    clearTimeout(hideTimer);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function route() {
+  const i = scenes.findIndex((s) => s.slug === location.hash.slice(1));
+  if (i < 0) leave(true);
+  else if (i !== current) enter(i, true);
+}
+function keys(e) {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!layer.hidden) {
+    if (e.key === 'Escape') dismiss();
+    return;
+  }
+  if (e.target.closest?.('input, button, a') && [' ', 'Enter'].includes(e.key)) return;
+  const fn = {
+    Escape: () => leave(),
+    ArrowRight: () => step(1),
+    ArrowLeft: () => step(-1),
+    ' ': effect,
+    f: toggleFull,
+    m: () => setSound(!sound),
+  }[e.key];
+  if (!fn) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (current >= 0) reveal();
+  fn();
+}
+window.addEventListener('keydown', keys, true);
+window.addEventListener('hashchange', route);
+document.addEventListener('pointermove', (e) => {
+  if (current >= 0 && e.pointerType === 'mouse') reveal();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopCamera();
+    stopVoice();
+    if (sound) setSound(false);
+    if (view === 'voice') dismiss();
+  }
+});
+window.addEventListener('pagehide', () => {
+  stopCamera();
+  stopVoice();
+});
+
+// One short utterance per tap. The browser owns recognition and may use
+// a network service. Neither recordings nor transcripts are stored here.
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+let listening = null,
+  speechTimer;
+function voicePanel() {
+  dialog(
+    'voice',
+    '语音控制',
+    '<p>说场景名，例如「湖畔圣诞」「极光星河」，也可以说「下一个」「上一个」「返回场景馆」。</p>' +
+      (current >= 0 ? '<p>当前可以说「' + scenes[current].action + '」「打开声音」「静音」。</p>' : '') +
+      (Speech
+        ? '<small>每次只听一句。浏览器可能把音频发送至其识别服务，本站不保存录音。请在驻车时使用。</small><button id="listen" data-do="listen" class="primary">' +
+          icon('mic') +
+          '开始说话</button><p id="said" role="status"></p>'
+        : '<p>当前浏览器不支持语音识别，可用触屏选择场景。</p>')
+  );
+}
+function stopVoice() {
+  clearTimeout(speechTimer);
+  const old = listening;
+  listening = null;
+  if (old) {
+    try {
+      old.abort();
+    } catch {}
+  }
+}
+function command(raw) {
+  const str = raw.replace(/[\s，。！、.,!?？]/g, '');
+  if (!str) return false;
+  if (/返回|退出|回到首页/.test(str)) {
+    dismiss();
+    leave();
+    return true;
+  }
+  if (/下一|换一|切换场景/.test(str)) {
+    dismiss();
+    step(1);
+    return true;
+  }
+  if (/上一|前一/.test(str)) {
+    dismiss();
+    step(-1);
+    return true;
+  }
+  if (current >= 0 && /静音|关闭声音|关闭音乐|打开声音|开启声音|播放音乐|打开音乐/.test(str)) {
+    dismiss();
+    setSound(!/静音|关闭/.test(str));
+    return true;
+  }
+  if (current >= 0 && (str.includes(scenes[current].action) || /互动|点一下/.test(str))) {
+    dismiss();
+    effect();
+    return true;
+  }
+  const n = scenes.findIndex((s) => [s.title, ...s.words].some((name) => str.includes(name)));
+  if (n >= 0) {
+    dismiss();
+    enter(n);
+    return true;
+  }
+  if (/进入场景|播放/.test(str) && current < 0) {
+    dismiss();
+    enter(featured);
+    return true;
+  }
+  return false;
+}
+function listen() {
+  if (!Speech) return;
+  function done(text) {
+    stopVoice();
+    if (view !== 'voice') return;
+    $('#said').textContent = text;
+    $('#listen').innerHTML = icon('mic') + '重新说话';
+  }
+  if (listening) return done('已停止聆听');
+  try {
+    const rec = new Speech();
+    listening = rec;
+    rec.lang = 'zh-CN';
+    rec.continuous = false;
+    rec.interimResults = false;
+    rec.onresult = (e) => {
+      if (rec !== listening) return;
+      if (!command(e.results[0][0].transcript)) done('没听懂，试试说场景名');
+    };
+    rec.onend = () => {
+      if (rec === listening) done('没有听到指令');
+    };
+    rec.onerror = (e) => {
+      if (rec !== listening) return;
+      const hints = {
+        'not-allowed': '未获得麦克风权限，可直接触屏操作',
+        'service-not-allowed': '此浏览器未开放语音服务',
+        'audio-capture': '没有可用的麦克风',
+        network: '识别服务连接失败，请检查网络或使用触屏',
+        'no-speech': '没有听到指令，请再试一次',
+      };
+      done(hints[e.error] || '语音服务暂不可用，仍可触屏操作');
+    };
+    $('#listen').innerHTML = icon('mic') + '停止聆听';
+    $('#said').textContent = '正在聆听…';
+    rec.start();
+    speechTimer = setTimeout(() => done('本次聆听已结束'), 10000);
+  } catch {
+    done('无法启动语音识别，请使用触屏');
+  }
+}
+// Detect a moving region crossing the middle of a mirrored, downsampled
+// frame. Discard global light shifts, brief tremors and stationary hands.
+function makeWaveDetector() {
+  let previous = null,
+    trace = null,
+    ready = 0;
+  return (data, now) => {
+    const before = previous;
+    previous = data;
+    if (!before || now < ready) return 0;
+    let n = 0,
+      sum = 0,
+      sumY = 0;
+    for (let y = 3; y < 45; y++)
+      for (let x = 3; x < 77; x++) {
+        const i = (80 * y + x) * 4;
+        if (Math.abs(data[i + 1] - before[i + 1]) > 26 || Math.abs(data[i] - before[i]) > 32) {
+          sum += x;
+          sumY += y;
+          n++;
+        }
+      }
+    if (n > 1500) {
+      trace = null;
+      return 0;
+    }
+    if (n < 46) return 0;
+    const x = sum / n,
+      y = sumY / n;
+    if (!trace || now - trace.time > 950 || now - trace.recent > 250 || Math.abs(y - trace.y) > 16) {
+      trace = { x, y, time: now, last: x, recent: now, extent: 0 };
+      return 0;
+    }
+    trace.recent = now;
+    trace.extent += Math.abs(x - trace.last);
+    trace.last = x;
+    const dx = x - trace.x;
+    if (now - trace.time > 95 && Math.abs(dx) > 28 && Math.abs(dx) > trace.extent * 0.68) {
+      trace = null;
+      ready = now + 1350;
+      return dx < 0 ? 1 : -1;
+    }
+    return 0;
+  };
+}
+let camera = null;
+function stopCamera() {
+  const session = camera;
+  camera = null;
+  if (session) {
+    clearInterval(session.timer);
+    clearTimeout(session.timeout);
+    session.stream?.getTracks().forEach((t) => t.stop());
+    session.video.pause();
+    session.video.srcObject = null;
+  }
+  $('#cam').hidden = true;
+}
+function gesturePanel() {
+  dialog(
+    'gesture',
+    '手势控制',
+    '<b>触屏切换</b><p>在精选大图上左右滑动，切换预览。进入场景后，沿屏幕上边或下边横滑，或用双指横滑，切换场景。</p><hr><b>隔空挥手 · 实验功能</b><p>面向前置摄像头，手掌从一侧向另一侧大幅挥动。向左切到下一个，向右回到上一个。</p>' +
+      (navigator.mediaDevices?.getUserMedia
+        ? '<small>驻车后手动开启。仅在设备上判断移动方向，不录制或上传画面。切到后台或退出播放即关闭。其他大幅移动也可能触发切换。</small><button data-do="camera" class="primary">' +
+          (camera ? '关闭隔空挥手' : '开启隔空挥手') +
+          '</button>'
+        : '<small>此浏览器未开放摄像头，触屏手势仍然可用。</small>')
+  );
+}
+async function startCamera() {
+  dismiss();
+  if (camera) {
+    stopCamera();
+    return;
+  }
+  const video = document.createElement('video');
+  video.playsInline = true;
+  video.muted = true;
+  const session = { video };
+  camera = session;
+  $('#cam').hidden = false;
+  session.timeout = setTimeout(() => {
+    if (camera === session) {
+      stopCamera();
+      toast('摄像头未响应，可继续使用触屏');
+    }
+  }, 18000);
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 192 }, frameRate: { ideal: 15 } },
+      audio: false,
+    });
+    if (camera !== session || document.hidden) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    session.stream = stream;
+    video.srcObject = stream;
+    stream.getVideoTracks()[0].onended = () => {
+      if (camera === session) stopCamera();
+    };
+    await video.play();
+    clearTimeout(session.timeout);
+    if (camera !== session) return;
+    const small = document.createElement('canvas');
+    small.width = 80;
+    small.height = 48;
+    const ctx = small.getContext('2d', { willReadFrequently: true }),
+      wave = makeWaveDetector();
+    ctx.setTransform(-1, 0, 0, 1, 80, 0);
+    session.timer = setInterval(() => {
+      if (video.readyState < 2 || !layer.hidden) return;
+      ctx.drawImage(video, 0, 0, 80, 48);
+      const dir = wave(ctx.getImageData(0, 0, 80, 48).data, performance.now());
+      if (dir) step(dir);
+    }, 72);
+    toast('挥手已开启，向左挥手切到下一个');
+  } catch {
+    if (camera !== session) return;
+    stopCamera();
+    toast('摄像头不可用或未获授权，可继续使用触屏');
+  }
+}
+
+function info() {
+  dialog(
+    'info',
+    '驻车使用指南',
+    '<p>车机浏览器打开 <b>html.gameapi.cloud</b>，点封面播放，右上角可以全屏。轻点画面可互动，也能唤回工具栏。</p><p>上下边缘横滑或双指横滑可切换场景。打开语音或手势面板可查看更多用法。声音默认关闭，收藏保存在当前浏览器。</p><p>点击分享图标可以复制网址、下载独立网页。语音、隔空挥手与连续切换需通过作品集使用。</p><div class="social"><button data-do="link">复制作品集网址</button><button data-do="author">关注作者</button></div>'
+  );
+}
+const actions = {
+  voice: voicePanel,
+  listen,
+  gesture: gesturePanel,
+  camera: startCamera,
+  stopCamera,
+  fullscreen: toggleFull,
+  like: () => favorite(),
+  share,
+  close: dismiss,
+  info,
+  play: () => enter(featured),
+  back: () => leave(),
+  left: () => paginate(-1),
+  right: () => paginate(1),
+  prev: () => step(-1),
+  next: () => step(1),
+  sound: () => setSound(!sound),
+  retry: () => enter(current),
+  copy: () => copy($('#contents input').value, '已复制场景网址'),
+  link: () => copy('https://html.gameapi.cloud/', '已复制作品集网址'),
+  douyin: () => copy(social.douyin, '已复制抖音号，打开抖音搜索即可'),
+  author: () =>
+    dialog(
+      'author',
+      '关注作者',
+      '<p>在抖音搜索 <b>' +
+        escapeText(social.douyin) +
+        '</b>，或打开\u5c0f\u7ea2\u4e66主页，看看新场景和实车展示。</p>' +
+        profiles()
+    ),
+};
+document.addEventListener('click', (e) => {
+  if (e.target === layer) return dismiss();
+  if (current >= 0) reveal();
+  const el = e.target.closest('button,a');
+  if (!el) return;
+  const d = el.dataset;
+  if (d.do) {
+    actions[d.do]();
+    return;
+  }
+  if (d.nav) {
+    likesOnly = d.nav === 'likes';
+    category = '全部场景';
+    filterCards();
+    if (likesOnly || el.closest('#empty'))
+      $('.collection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  if (d.category) {
+    category = d.category;
+    filterCards();
+  }
+  if (d.feature) feature(+d.feature);
+  if (d.fav) favorite(+d.fav);
+  if (d.open && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    e.preventDefault();
+    enter(+d.open);
+  }
+});
+initUI();
+route();
+
+</script>
+</body></html>

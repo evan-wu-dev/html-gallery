@@ -3,12 +3,13 @@ import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const check = process.argv.includes('--check');
-const read = path => readFileSync(path, 'utf8');
+const read = (path) => readFileSync(path, 'utf8');
 const catalog = JSON.parse(read('gallery.json'));
 const seen = new Set();
 const cards = [];
 const entries = [];
-const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escape = (s) =>
+  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 function verify(ok, message) {
   if (!ok) throw new Error(message);
@@ -24,14 +25,29 @@ for (const [i, item] of catalog.entries()) {
   verify(typeof slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug), `Invalid slug at entry ${i + 1}`);
   verify(!seen.has(slug), `Duplicate slug: ${slug}`);
   seen.add(slug);
-  for (const key of ['title', 'description']) {
+  for (const key of ['title', 'description', 'category', 'hint', 'action']) {
     verify(typeof item[key] === 'string' && item[key].trim(), `Missing ${key} for ${slug}`);
   }
+  verify(
+    Array.isArray(item.words) && item.words.every((w) => typeof w === 'string' && w.trim()),
+    'Invalid voice keywords: ' + slug
+  );
   const dir = 'pages/' + slug;
-  const files = readdirSync(dir, { withFileTypes: true }).filter(f => !f.name.startsWith('.'));
-  verify(files.length === 3 && files.every(f => f.isFile()), `Check files in ${dir}`);
+  const files = readdirSync(dir, { withFileTypes: true }).filter((f) => !f.name.startsWith('.'));
+  verify(files.length === 3 && files.every((f) => f.isFile()), `Check files in ${dir}`);
   verify(read(dir + '/README.md').startsWith('# '), `Missing README title for ${slug}`);
-  const page = read(dir + '/index.html');
+  const path = dir + '/index.html';
+  let page = read(path);
+  if (slug !== 'christmas-lake') {
+    const controls = read('scripts/standalone.html').trim();
+    const marker = /<!-- standalone:start -->[\s\S]*?<!-- standalone:end -->/;
+    const updated = marker.test(page)
+      ? page.replace(marker, () => controls)
+      : page.replace(/<\/body>/i, () => controls + '\n</body>');
+    verify(updated.includes(controls), 'Invalid scene: ' + slug);
+    if (page !== updated) sync(path, updated);
+    page = updated;
+  }
   verify(/<!doctype html>/i.test(page) && /<title>.+<\/title>/i.test(page), `Invalid HTML: ${dir}`);
   const image = readFileSync(dir + '/preview.jpg');
   verify(image[0] === 255 && image[1] === 216, `Expected a JPEG cover: ${dir}`);
@@ -39,21 +55,16 @@ for (const [i, item] of catalog.entries()) {
   const size = bytes < 1e6 ? Math.ceil(bytes / 1000) + ' KB' : (bytes / 1e6).toFixed(2) + ' MB';
   const number = String(i + 1).padStart(3, '0');
   const name = escape(title);
-  const url = 'https://html.gameapi.cloud/' + dir + '/';
-  cards.unshift(`      <article>
-        <a class="cover" href="${dir}/index.html" aria-label="打开${name}">
-          <img src="${dir}/preview.jpg" alt="${name}预览" width="1600" height="900"${i < catalog.length - 1 ? ' loading="lazy"' : ''}>
-        </a>
-        <section>
-          <span class="serial">Nº ${number}</span>
-          <h2>${name}</h2>
-          <p>${escape(description)}</p>
-          <div class="actions">
-            <a class="open" href="${dir}/index.html">打开作品<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-            <a class="download" href="${dir}/index.html" download="${slug}.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 HTML <small>${size}</small></a>
-          </div>
-        </section>
-      </article>`);
+  const url = 'https://html.gameapi.cloud/#' + slug;
+  const card = `<article data-scene="${i}">
+    <a class="cover" data-open="${i}" href="${dir}/index.html">
+      <img src="assets/${slug}.webp" alt="" width="640" height="360" loading="lazy"><b>${name}</b>
+    </a>
+    <button data-fav="${i}" aria-label="收藏${name}"><i data-icon="heart"></i></button>
+  </article>`;
+  cards.push(card);
+  verify(statSync('assets/' + slug + '.webp').size > 0, 'Missing cover: ' + slug);
+  if (item.hero) verify(statSync(item.hero).size > 0, 'Missing featured artwork');
   entries.unshift(`### ${number} · [${name}](${url})
 
 ${escape(description)}
@@ -70,6 +81,21 @@ const template = read('scripts/layout.html');
 const readme = read('README.md');
 const block = /<!-- gallery:start -->[\s\S]*?<!-- gallery:end -->/;
 verify(template.includes('<!-- cards -->') && block.test(readme), 'Missing gallery markers');
-sync('index.html', template.replace('<!-- cards -->', () => cards.join('\n')));
-sync('README.md', readme.replace(block, () => '<!-- gallery:start -->\n\n' + entries.join('\n\n') + '\n\n<!-- gallery:end -->'));
+// The featured Christmas scene also appears at the end of the shelf.
+cards.push(cards.shift());
+const json = (data) => JSON.stringify(data).replaceAll('<', '\\u003c');
+const scripts = ['ui', 'player', 'input', 'start'].map((name) => read('scripts/' + name + '.js')).join('\n');
+sync(
+  'index.html',
+  template
+    .replace('<!-- cards -->', () => cards.join('\n'))
+    .replace('/* style */', () => read('scripts/gallery.css'))
+    .replace('/* catalog */', () => json(catalog))
+    .replace('/* social */', () => json(JSON.parse(read('scripts/site.json'))))
+    .replace('/* scripts */', () => scripts)
+);
+sync(
+  'README.md',
+  readme.replace(block, () => '<!-- gallery:start -->\n\n' + entries.join('\n\n') + '\n\n<!-- gallery:end -->')
+);
 console.log(`${check ? 'Verified' : 'Updated'} ${seen.size} page(s).`);

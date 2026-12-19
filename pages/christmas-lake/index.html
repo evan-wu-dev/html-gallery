@@ -20,6 +20,7 @@
       .controls{position:absolute;bottom:max(4%,env(safe-area-inset-bottom));left:max(3.2%,env(safe-area-inset-left));right:max(3.2%,env(safe-area-inset-right));display:flex;justify-content:space-between;pointer-events:none;opacity:1;transition:opacity .45s ease}
       .controls.quiet:not(:focus-within){opacity:0}
       button{display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation;pointer-events:all;width:clamp(46px,5.5vh,64px);height:clamp(46px,5.5vh,64px);border-radius:100%;border:1px solid #ffedc467;color:#fff0ce;background:#0b1b3152;box-shadow:inset 0 0 16px #7397c20c}
+      #more{position:fixed;top:max(4%,env(safe-area-inset-top));left:max(3.2%,env(safe-area-inset-left));width:auto;padding:0 18px;border-radius:40px;font:500 15px system-ui}
       .quiet button{pointer-events:none}
       button:focus-visible{outline:2px solid #ffebad;outline-offset:4px}
       button:active,button:hover,button[aria-pressed=true]{color:#fff8df;border-color:#ffdf96d9;background:#995d213d}
@@ -40,6 +41,7 @@
       <canvas id="fir" width="1000" height="1000"></canvas>
       <canvas id="weather"></canvas>
       <div class="controls">
+        <button id="more" hidden>更多场景</button>
         <button type="button" id="music" aria-label="播放平安夜" title="播放平安夜" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M11 4 5.9 8.5H2.5v7h3.4L11 20z" />
@@ -1533,6 +1535,12 @@ renderFrame(0);
 reveal();
 start = performance.now();
 frameID = requestAnimationFrame(loop);
+
+if(window.self===window.top && ['xmas.gameapi.cloud','html.gameapi.cloud'].includes(location.hostname)){
+  const more=element('more');
+  more.hidden=false;
+  more.addEventListener('click',()=>location.assign('https://html.gameapi.cloud/'));
+}
 
     </script>
   </body>

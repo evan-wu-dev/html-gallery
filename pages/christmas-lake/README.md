@@ -1,6 +1,6 @@
 # 湖畔圣诞 · Merry Christmas
 
-[在线体验](https://xmas.gameapi.cloud/) · [单文件 HTML](index.html) · [返回作品集](../../README.md)
+[场景馆播放](https://html.gameapi.cloud/#christmas-lake) · [圣诞直达](https://xmas.gameapi.cloud/) · [单文件 HTML](index.html) · [返回作品集](../../README.md)
 
 [![金色光带环绕圣诞树，雪橇从月亮前掠过，冰湖倒映着灯火](preview.jpg)](https://xmas.gameapi.cloud/)
 
