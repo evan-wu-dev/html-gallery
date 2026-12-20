@@ -193,24 +193,21 @@ function dismiss() {
 }
 const redbook = '\u5c0f\u7ea2\u4e66';
 function author() {
-  const douyinAction = social.douyinProfile ? '扫码看主页' : '扫码搜索';
-  function code(platform, action, link, src) {
+  function code(platform, link, src) {
     return '<a class="qr" target="_blank" rel="noopener noreferrer" href="' + escapeText(link) + '">' +
-      '<span><b>' + platform + '</b>' + action + '</span>' +
-      '<img alt="' + platform + '二维码" src="' + src + '"></a>';
+      '<img alt="' + platform + '二维码" src="' + src + '">' +
+      '<span>' + platform + '主页' + icon('external') + '</span></a>';
   }
   dialog(
     'author',
-    '关注作者',
+    '关注 ' + social.author,
     '<p>扫码或轻点，看新场景和实车展示</p>' +
     '<div class="profiles">' +
-      '<div>' + code('抖音', douyinAction, social.douyinLink, social.douyinQR) +
-        '<button data-do="douyin" title="复制抖音号" aria-label="复制抖音号 ' + social.douyin + '">' +
-          social.douyin + icon('copy') + '</button></div>' +
-      '<div>' + code(redbook, '扫码看主页', social.xiaohongshu, social.xiaohongshuQR) +
-        '<a target="_blank" rel="noopener noreferrer" href="' + escapeText(social.xiaohongshu) + '">' +
-          '打开主页' + icon('external') + '</a></div>' +
-    '</div>'
+      code('抖音', social.douyinProfile, social.douyinQR) +
+      code(redbook, social.xiaohongshu, social.xiaohongshuQR) +
+    '</div>' +
+    '<button class="profile-id" data-do="douyin" title="复制抖音号" aria-label="复制抖音号 ' + social.douyin + '">' +
+      '抖音号 ' + social.douyin + icon('copy') + '</button>'
   );
 }
 async function copy(text, msg) {
@@ -251,7 +248,8 @@ function share() {
       icon('download') +
       '下载 HTML</a></div><small>更多场景可访问 html.gameapi.cloud</small><hr>' +
       '<button class="follow" data-do="author">扫码关注作者' + icon('right') + '</button>' +
-      '<div class="social"><button data-do="douyin">复制抖音号</button><a target="_blank" rel="noopener noreferrer" href="' +
+      '<div class="social"><a target="_blank" rel="noopener noreferrer" href="' +
+      escapeText(social.douyinProfile) + '">抖音主页 ↗</a><a target="_blank" rel="noopener noreferrer" href="' +
       escapeText(social.xiaohongshu) + '">' + redbook + '主页 ↗</a></div>'
   );
 }

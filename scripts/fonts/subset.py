@@ -29,7 +29,7 @@ def write_font(source, name, text, weight=None):
 
 if __name__ == "__main__":
     sans, serif = sys.argv[1:]
-    files = ["gallery.json", "scripts/layout.html", *sorted(ROOT.glob("scripts/*.js"))]
+    files = ["gallery.json", "scripts/site.json", "scripts/layout.html", *sorted(ROOT.glob("scripts/*.js"))]
     text = "".join((ROOT / file).read_text(encoding="utf-8") for file in files)
     text = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)), text)
     scenes = json.loads((ROOT / "gallery.json").read_text(encoding="utf-8"))

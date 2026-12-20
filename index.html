@@ -857,47 +857,45 @@ h2 {
   flex-direction: column;
   gap: .85em;
 }
-.qr span {
-  display: flex;
-  align-items: baseline;
-  gap: .65em;
-  color: #b5c4d3;
-  font-weight: 400;
-  font-size: max(14px, .85em);
-}
-.qr b { font-size: 1.27em; }
 .qr img {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 14px;
   background: white;
 }
-#contents .profiles :is(button, a:not(.qr)) {
+.qr span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
   width: 100%;
-  margin-top: 14px;
+  min-height: 48px;
+  border-radius: 14px;
   color: var(--accent);
   border: 1px solid #95f6e42b;
   background: #95f6e40a;
-  font-variant-numeric: tabular-nums;
-  padding-inline: 0;
 }
-.profiles svg { width: 1.05em; height: 1.05em; }
-@media (max-height: 640px) and (orientation: landscape) {
+#contents .profile-id {
+  display: flex;
+  margin: 14px auto -12px;
+  font-size: max(14px, .9em);
+  color: #c6d4e3;
+  font-variant-numeric: tabular-nums;
+  font-weight: 430;
+}
+.profiles svg, .profile-id svg { width: 1.05em; height: 1.05em; }
+@media (max-width: 480px) {
+  #contents .profiles .qr { gap: 10px; font-size: 15px; }
+  .qr span { min-height: 44px; }
+  .qr img { border-radius: 10px; }
+}
+@media (max-height: 670px) and (orientation: landscape) {
   #panel[data-view="author"] { padding-block: 20px; }
   #panel[data-view="author"] h2 { margin-bottom: 18px; }
   #panel[data-view="author"] p { display: none; }
+  #contents .profile-id { margin-top: 5px; }
 }
-@media (max-width: 480px) {
-  .qr span { flex-direction: column; align-items: center; gap: 4px; }
-  #contents .profiles :is(button, a:not(.qr)) {
-    font-size: clamp(14px, 3.9vw, 16px);
-    letter-spacing: 0;
-    min-height: 44px;
-  }
-  #contents .profiles .qr { gap: .6em; }
-  .qr img { border-radius: 10px; }
-}
-@media (max-height: 560px) and (orientation: landscape) {
+@media (max-height: 580px) and (orientation: landscape) {
   #panel[data-view="author"] {
     width: min(100%, clamp(354px, 105vh, 520px));
     padding: 14px 20px;
@@ -905,15 +903,10 @@ h2 {
   #panel[data-view="author"] h2 { margin-bottom: 12px; font-size: 20px; }
   #panel[data-view="author"] .close { top: 7px; right: 10px; }
   .profiles { gap: 20px; }
-  #contents .profiles .qr { gap: 7px; }
-  .qr span { flex-direction: row; align-items: baseline; gap: 6px; font-size: 13px; }
+  #contents .profiles .qr { gap: 8px; font-size: 15px; }
   .qr img { width: min(100%, 90vh - 162px); border-radius: 10px; }
-  #contents .profiles :is(button, a:not(.qr)) {
-    min-height: 40px;
-    font-size: 14px;
-    margin-top: 8px;
-    padding-block: 8px;
-  }
+  .qr span { min-height: 38px; }
+  #contents .profile-id { min-height: 38px; margin-block: 4px -8px; padding: 4px 10px; }
 }
 #contents input,
 #scene-url {
@@ -1772,7 +1765,7 @@ hr {
 <script>
 'use strict';
 const scenes=[{"slug":"christmas-lake","title":"湖畔圣诞","category":"节日","description":"雪落湖畔，金色灯火绕着圣诞树缓缓升起。","hint":"轻点放烟花，左右拖动旋转圣诞树","hero":"assets/christmas.webp","featured":true,"closed":"圣诞树","open":"星云"},{"slug":"midnight","title":"跨年倒计时","category":"节日","description":"在城市天际线上空，等一场零点烟花。","hint":"轻点夜空绽放烟花","closed":"夜空","open":"烟花"},{"slug":"aurora","title":"极光星河","category":"自然","description":"极光在夜幕中流动，流星划过天际。","hint":"轻点天空唤起流星雨","featured":true,"closed":"星河","open":"极光"},{"slug":"fireplace","title":"雪夜壁炉","category":"日常","description":"窗外是漫天飞雪，屋里是噼啪作响的炉火。","hint":"轻点壁炉添一把火","featured":true,"closed":"炉火","open":"火雨"},{"slug":"ocean","title":"深海鲸梦","category":"自然","description":"潜入海面之下，听鲸群穿过蓝色光束。","hint":"轻点唤鲸，吹出气泡","featured":true,"closed":"鲸群","open":"分游"},{"slug":"lion-dance","title":"新春舞狮","category":"节日","description":"灯笼映红长街，醒狮跟着鼓点追逐绣球。","hint":"轻点让醒狮跃起","closed":"舞狮","open":"灯海"},{"slug":"neon-rain","title":"雨夜霓虹","category":"日常","description":"张开手掌俯瞰霓虹之城，收拢回到雨夜街头。","hint":"单指擦窗，双指张开看全城","closed":"街道","open":"城市"},{"slug":"sunrise","title":"海上日出","category":"自然","description":"在海边等第一缕晨光，也等一群飞鸟。","hint":"轻点唤起飞鸟与朝阳","closed":"海面","open":"朝阳"},{"slug":"holy-night","title":"平安夜礼物","category":"节日","description":"在平安夜拆一份闪着星光的礼物。","hint":"轻点打开礼物","closed":"礼盒","open":"惊喜"}];
-const social={"douyin":"91176930221","xiaohongshu":"https://www.xiaohongshu.com/user/profile/634b914d0000000018029c54","douyinLink":"https://www.douyin.com/search/91176930221?type=user","douyinQR":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NSA0NSIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMCAwaDQ1djQ1SDB6Ii8+PHBhdGggc3Ryb2tlPSIjMDAwMDAwIiBkPSJNNCA0LjVoN20xIDBoMm0xIDBoNG0xIDBoMW0xIDBoMW02IDBoMW00IDBoN000IDUuNWgxbTUgMGgxbTUgMGgybTIgMGgxbTIgMGgybTEgMGgzbTIgMGgybTEgMGgxbTUgMGgxTTQgNi41aDFtMSAwaDNtMSAwaDFtMiAwaDFtMSAwaDJtNSAwaDFtMiAwaDFtMSAwaDFtMyAwaDJtMSAwaDFtMSAwaDNtMSAwaDFNNCA3LjVoMW0xIDBoM20xIDBoMW0yIDBoMW00IDBoMW0xIDBoMm0xIDBoMm0xIDBoM201IDBoMW0xIDBoM20xIDBoMU00IDguNWgxbTEgMGgzbTEgMGgxbTEgMGgxbTMgMGg4bTEgMGgxbTEgMGgxbTEgMGgybTMgMGgxbTEgMGgzbTEgMGgxTTQgOS41aDFtNSAwaDFtMSAwaDFtMSAwaDRtMiAwaDJtNSAwaDZtMSAwaDFtNSAwaDFNNCAxMC41aDdtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDdNMTMgMTEuNWgxbTEgMGgzbTEgMGgzbTMgMGgxbTEgMGgzbTIgMGgxTTUgMTIuNWg3bTIgMGgzbTIgMGgxbTMgMGgxbTIgMGgxbTMgMGgxbTEgMGgxbTIgMGgybTMgMGgxTTUgMTMuNWgybTEgMGgxbTIgMGgxbTIgMGgxbTEgMGg1bTIgMGgzbTEgMGgxbTEgMGgxbTEgMGgxbTIgMGgzbTIgMGgyTTggMTQuNWg1bTQgMGgzbTEgMGgzbTEgMGgxbTMgMGg0bTEgMGgxbTEgMGgzbTEgMGgxTTUgMTUuNWg1bTMgMGgybTMgMGgzbTEgMGgybTQgMGgxbTEgMGgybTIgMGgzbTEgMGgyTTQgMTYuNWgzbTMgMGgxbTEgMGgybTEgMGgxbTIgMGgxbTMgMGgxbTIgMGgybTEgMGg0bTEgMGgybTIgMGgxbTEgMGgxTTggMTcuNWgxbTIgMGgybTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgybTEgMGgxbTEgMGg0bTIgMGgxbTEgMGg1TTQgMTguNWgxbTIgMGgybTEgMGgxbTIgMGgybTQgMGgxbTUgMGgxbTMgMGgybTIgMGgxbTEgMGgzbTEgMGgyTTYgMTkuNWgxbTIgMGgxbTEgMGgxbTEgMGg3bTEgMGgybTEgMGg0bTIgMGgxbTQgMGgybTIgMGgyTTUgMjAuNWgxbTEgMGg3bTMgMGgxbTUgMGgxbTEgMGgxbTMgMGgzbTEgMGgybTEgMGgxbTEgMGgzTTUgMjEuNWg0bTMgMGgxbTQgMGgybTEgMGgxbTIgMGg0bTEgMGgxbTEgMGgxbTEgMGgxbTQgMGgyTTYgMjIuNWgxbTEgMGgxbTEgMGgzbTMgMGgzbTMgMGg1bTMgMGgzbTEgMGgxbTEgMGgxbTIgMGgyTTggMjMuNWgxbTIgMGgxbTEgMGgybTEgMGgxbTEgMGgybTEgMGgzbTEgMGgxbTIgMGgxbTMgMGgxbTEgMGgzTTUgMjQuNWgzbTIgMGgxbTEgMGgxbTEgMGg0bTMgMGgybTEgMGgxbTEgMGgxbTIgMGgybTIgMGg3TTQgMjUuNWgxbTEgMGgybTMgMGgxbTMgMGgybTIgMGgzbTEgMGgzbTEgMGgxbTIgMGgxbTIgMGgzbTEgMGgxTTUgMjYuNWgxbTMgMGgzbTEgMGgybTMgMGgybTIgMGgybTMgMGgybTIgMGgxbTIgMGgxbTIgMGgxbTEgMGgxTTQgMjcuNWgxbTcgMGg1bTEgMGgybTMgMGgxbTEgMGgybTEgMGgxbTEgMGgxbTIgMGgzbTEgMGgxTTUgMjguNWgxbTEgMGgxbTIgMGgxbTYgMGgxbTEgMGgybTEgMGgxbTEgMGgxbTEgMGgzbTUgMGgxbTIgMGgyTTQgMjkuNWgxbTEgMGgxbTEgMGgxbTMgMGgxbTUgMGgxbTEgMGgybTIgMGgxbTIgMGgxbTIgMGg1bTIgMGgyTTQgMzAuNWgxbTEgMGg1bTIgMGgxbTIgMGgxbTEgMGgxbTEgMGgzbTEgMGgxbTQgMGgybTMgMGgxbTIgMGgybTEgMGgxTTQgMzEuNWgxbTEgMGgxbTEgMGgxbTIgMGgzbTIgMGgxbTIgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTQgMGgxbTEgMGgybTEgMGgxbTIgMGgxbTEgMGgxTTQgMzIuNWgxbTEgMGgxbTEgMGgxbTEgMGgzbTEgMGgybTIgMGgzbTIgMGgybTEgMGgxbTIgMGgybTEgMGg3TTEyIDMzLjVoM20xIDBoMW0xIDBoNm0yIDBoMm0yIDBoM20zIDBoMW0yIDBoMU00IDM0LjVoN20xIDBoMW0xIDBoM20zIDBoM20zIDBoMW0yIDBoMW0yIDBoMW0xIDBoMW0xIDBoMm0xIDBoMk00IDM1LjVoMW01IDBoMW0xIDBoMm0xIDBoMW0xIDBoMW0xIDBoM20xIDBoMm0yIDBoMW0yIDBoMW0xIDBoMW0zIDBoMW0yIDBoMU00IDM2LjVoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoMW01IDBoN20xIDBoM20xIDBoNW0xIDBoMk00IDM3LjVoMW0xIDBoM20xIDBoMW0xIDBoMW0zIDBoNG0yIDBoMW02IDBoMW0xIDBoMm0xIDBoMW0yIDBoNE00IDM4LjVoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoMm0xIDBoMm0xIDBoM20xIDBoMW0yIDBoNW0xIDBoMW0yIDBoMW0zIDBoMU00IDM5LjVoMW01IDBoMW0xIDBoMm0xIDBoMW0xIDBoMm0xIDBoM200IDBoMW0xIDBoMW0xIDBoMm0xIDBoM20zIDBoMU00IDQwLjVoN20zIDBoNG0xIDBoMW02IDBoNW0yIDBoMW0xIDBoNiIvPjxkZXNjPmh0dHBzOi8vd3d3LmRvdXlpbi5jb20vc2VhcmNoLzkxMTc2OTMwMjIxP3R5cGU9dXNlcjwvZGVzYz48L3N2Zz4K","xiaohongshuQR":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OSA0OSIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMCAwaDQ5djQ5SDB6Ii8+PHBhdGggc3Ryb2tlPSIjMDAwMDAwIiBkPSJNNCA0LjVoN201IDBoMm0xIDBoMm0zIDBoMW01IDBoNG0yIDBoMW0xIDBoN000IDUuNWgxbTUgMGgxbTEgMGgybTIgMGgxbTEgMGg2bTQgMGgxbTUgMGgybTIgMGgxbTUgMGgxTTQgNi41aDFtMSAwaDNtMSAwaDFtMiAwaDJtMSAwaDFtMiAwaDFtMyAwaDFtMSAwaDFtMiAwaDFtMiAwaDFtMyAwaDFtMiAwaDFtMSAwaDNtMSAwaDFNNCA3LjVoMW0xIDBoM20xIDBoMW0xIDBoMW0zIDBoN20xIDBoNW0zIDBoMW0xIDBoM20xIDBoMW0xIDBoM20xIDBoMU00IDguNWgxbTEgMGgzbTEgMGgxbTEgMGgzbTEgMGgxbTEgMGgxbTMgMGgzbTEgMGgybTEgMGgybTIgMGgxbTEgMGgybTEgMGgxbTEgMGgzbTEgMGgxTTQgOS41aDFtNSAwaDFtMyAwaDJtMyAwaDFtMSAwaDRtMiAwaDJtMyAwaDFtMyAwaDFtMSAwaDFtNSAwaDFNNCAxMC41aDdtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDdNMTIgMTEuNWgzbTMgMGgxbTMgMGgybTEgMGgybTIgMGgxbTEgMGgxbTMgMGgxTTUgMTIuNWgxbTEgMGg0bTEgMGg2bTEgMGg0bTMgMGgxbTMgMGg0bTIgMGgzbTEgMGgybTEgMGgxTTUgMTMuNWgybTEgMGgxbTIgMGgxbTEgMGgxbTIgMGgxbTEgMGgzbTIgMGgybTEgMGg2bTEgMGgxbTEgMGgxbTEgMGgxbTIgMGgxbTMgMGgxTTcgMTQuNWgxbTIgMGgxbTEgMGgybTEgMGg1bTEgMGgxbTEgMGgybTMgMGgybTEgMGgxbTUgMGgxbTEgMGgxbTIgMGgyTTUgMTUuNWgybTEgMGgybTIgMGgxbTMgMGgxbTMgMGgxbTEgMGg1bTMgMGgxbTEgMGgybTEgMGgybTEgMGgxbTEgMGgybTIgMGgxTTQgMTYuNWgybTEgMGg0bTMgMGgxbTUgMGgzbTEgMGgybTIgMGgxbTcgMGg0bTMgMGgyTTYgMTcuNWgybTEgMGgxbTYgMGgybTIgMGgybTIgMGgxbTQgMGgxbTUgMGgxbTQgMGgxbTEgMGgxbTEgMGgxTTUgMTguNWgzbTEgMGgybTIgMGgybTQgMGgybTEgMGgxbTIgMGg1bTEgMGgxbTIgMGgxbTIgMGg0bTEgMGgxbTEgMGgxTTYgMTkuNWgybTUgMGgxbTEgMGgxbTEgMGgybTEgMGgybTIgMGgxbTIgMGgxbTIgMGgxbTEgMGgxbTIgMGgxbTEgMGgxbTEgMGg2TTUgMjAuNWgybTMgMGgxbTEgMGgxbTMgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgzbTEgMGgybTEgMGgxbTMgMGgxbTEgMGgyTTQgMjEuNWgxbTEgMGgxbTEgMGgxbTIgMGgybTIgMGgybTEgMGgybTIgMGgxbTQgMGgybTIgMGgybTIgMGgxbTEgMGgxbTIgMGgzTTQgMjIuNWgybTEgMGgxbTEgMGgzbTMgMGgxbTIgMGgybTEgMGgxbTMgMGgxbTIgMGg1bTIgMGgybTIgMGg0bTEgMGgxTTYgMjMuNWg0bTEgMGgybTIgMGgybTIgMGgxbTIgMGgzbTQgMGgxbTMgMGgybTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxTTUgMjQuNWgzbTEgMGgybTEgMGgxbTIgMGgxbTEgMGgxbTEgMGgybTEgMGgybTEgMGg1bTEgMGgxbTMgMGgxbTIgMGg1TTUgMjUuNWgybTEgMGgybTEgMGg1bTEgMGgxbTEgMGgybTEgMGgybTEgMGgxbTEgMGgxbTMgMGgxbTIgMGgybTMgMGgxbTEgMGgxTTQgMjYuNWg1bTEgMGgxbTEgMGgybTEgMGgxbTEgMGg3bTIgMGgybTIgMGgzbTQgMGgxbTEgMGg0TTQgMjcuNWgxbTIgMGgxbTQgMGgxbTEgMGgzbTEgMGgxbTEgMGg3bTMgMGgxbTIgMGgxbTEgMGgzbTIgMGgxbTEgMGgzTTQgMjguNWgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgybTQgMGgybTEgMGgybTEgMGgxbTMgMGgxbTIgMGgxbTQgMGgzbTIgMGg0TTYgMjkuNWgzbTIgMGgybTEgMGgxbTUgMGgzbTEgMGgxbTEgMGgybTEgMGg0bTMgMGgzbTEgMGgxbTEgMGgyTTQgMzAuNWgxbTIgMGgxbTIgMGgxbTIgMGgybTIgMGg0bTIgMGgxbTQgMGgybTEgMGgybTIgMGgybTIgMGgxbTEgMGgxbTIgMGgxTTQgMzEuNWgxbTEgMGgybTEgMGgxbTIgMGgxbTMgMGgxbTEgMGgxbTEgMGgybTEgMGgzbTIgMGgxbTEgMGgybTMgMGgxbTMgMGgxbTEgMGgyTTQgMzIuNWgybTIgMGgxbTEgMGgxbTEgMGgybTIgMGgybTEgMGgxbTEgMGgxbTEgMGgxbTUgMGgxbTUgMGgxbTIgMGgxbTIgMGgxbTEgMGgyTTQgMzMuNWgybTIgMGgybTEgMGg0bTEgMGgxbTUgMGgxbTMgMGgzbTEgMGgxbTIgMGgxbTQgMGgxbTEgMGgxTTQgMzQuNWg0bTIgMGgybTEgMGgxbTYgMGgxbTEgMGgybTEgMGgzbTEgMGgybTEgMGgybTEgMGgxbTEgMGgxbTEgMGgybTMgMGgxTTQgMzUuNWg1bTUgMGgxbTEgMGgxbTIgMGgxbTEgMGgxbTQgMGgxbTEgMGg1bTEgMGgzbTEgMGgxbTMgMGgxbTEgMGgxTTQgMzYuNWgybTMgMGg0bTEgMGgxbTEgMGgxbTYgMGgxbTEgMGgxbTMgMGgxbTMgMGgxbTEgMGg4bTEgMGgxTTEyIDM3LjVoNm0yIDBoMW0zIDBoMm0yIDBoM20xIDBoMW0xIDBoMW0xIDBoMW0zIDBoM000IDM4LjVoN20zIDBoMm0yIDBoMm0xIDBoNG0yIDBoM20xIDBoMW0xIDBoNG0xIDBoMW0xIDBoM000IDM5LjVoMW01IDBoMW0xIDBoMW0xIDBoMm0xIDBoMm0xIDBoMm01IDBoM20zIDBoMW0xIDBoMm0zIDBoMW0yIDBoMU00IDQwLjVoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoNG0yIDBoMW0yIDBoN20xIDBoMTFNNCA0MS41aDFtMSAwaDNtMSAwaDFtMSAwaDFtMSAwaDNtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDNtMiAwaDNtMiAwaDJtMiAwaDFtMyAwaDJNNCA0Mi41aDFtMSAwaDNtMSAwaDFtNCAwaDFtMyAwaDZtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDFtMyAwaDFtMSAwaDNtMSAwaDJNNCA0My41aDFtNSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMyAwaDFtMiAwaDJtMiAwaDJtMiAwaDJtNSAwaDFtMSAwaDJtMiAwaDFNNCA0NC41aDdtNCAwaDJtMiAwaDJtNiAwaDNtMSAwaDFtMiAwaDNtMSAwaDFtMSAwaDMiLz48ZGVzYz5odHRwczovL3d3dy54aWFvaG9uZ3NodS5jb20vdXNlci9wcm9maWxlLzYzNGI5MTRkMDAwMDAwMDAxODAyOWM1NDwvZGVzYz48L3N2Zz4K"};
+const social={"author":"Evan","douyin":"91176930221","douyinProfile":"https://www.douyin.com/user/MS4wLjABAAAAmz1pTFualazLvHITrM7lY3ZzL05RrJ9_ByHvi8cl82gFcgOhDbbMR2hSX7n5Mg5l","xiaohongshu":"https://www.xiaohongshu.com/user/profile/634b914d0000000018029c54","douyinQR":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NyA1NyIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMCAwaDU3djU3SDB6Ii8+PHBhdGggc3Ryb2tlPSIjMDAwMDAwIiBkPSJNNCA0LjVoN20xIDBoMm0yIDBoMm0xIDBoMW0xIDBoMW0zIDBoMW0xIDBoMW01IDBoNG0yIDBoMW0xIDBoMW0yIDBoMW0xIDBoN000IDUuNWgxbTUgMGgxbTIgMGgxbTMgMGgybTIgMGgxbTEgMGgxbTMgMGgxbTIgMGgxbTMgMGgybTEgMGgxbTEgMGgxbTIgMGgzbTEgMGgxbTUgMGgxTTQgNi41aDFtMSAwaDNtMSAwaDFtMiAwaDFtMSAwaDNtMyAwaDFtMiAwaDFtMiAwaDRtMSAwaDFtMSAwaDNtMiAwaDFtMyAwaDJtMSAwaDFtMSAwaDNtMSAwaDFNNCA3LjVoMW0xIDBoM20xIDBoMW0zIDBoMW0zIDBoMm0xIDBoMW0yIDBoMW0yIDBoMm00IDBoM20xIDBoNG0yIDBoMW0yIDBoMW0xIDBoM20xIDBoMU00IDguNWgxbTEgMGgzbTEgMGgxbTEgMGgxbTMgMGgxbTEgMGgybTIgMGgxbTIgMGg3bTEgMGg0bTIgMGgxbTEgMGgxbTQgMGgxbTEgMGgzbTEgMGgxTTQgOS41aDFtNSAwaDFtMSAwaDFtMyAwaDFtNCAwaDRtMSAwaDFtMyAwaDFtMiAwaDFtMSAwaDJtMSAwaDVtMyAwaDFtNSAwaDFNNCAxMC41aDdtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDdNMTMgMTEuNWgybTEgMGgxbTIgMGgzbTEgMGgybTEgMGgxbTMgMGgzbTEgMGgxbTIgMGgybTEgMGg1TTUgMTIuNWg3bTEgMGgxbTEgMGgxbTEgMGgxbTYgMGgxbTEgMGg3bTQgMGg0bTMgMGgxbTIgMGgybTMgMGgxTTQgMTMuNWgxbTIgMGgybTkgMGgxbTMgMGgybTEgMGgxbTEgMGgxbTIgMGgybTEgMGgybTQgMGgzbTMgMGgybTEgMGgxbTEgMGgxbTEgMGgxTTYgMTQuNWgxbTIgMGg1bTMgMGgxbTIgMGg0bTIgMGgxbTEgMGgxbTIgMGgxbTEgMGgxbTEgMGgzbTEgMGgzbTQgMGgxbTMgMGgzTTQgMTUuNWgybTEgMGgxbTYgMGgxbTIgMGgybTEgMGgxbTYgMGgxbTIgMGgxbTIgMGgybTEgMGgybTEgMGgxbTIgMGgxbTkgMGgxTTYgMTYuNWgxbTEgMGgxbTEgMGgybTEgMGgzbTUgMGg1bTIgMGgybTEgMGgzbTEgMGgxbTEgMGgybTEgMGgxbTIgMGgybTEgMGgybTEgMGgxTTUgMTcuNWgybTEgMGgybTQgMGgzbTIgMGgxbTIgMGgybTEgMGgxbTEgMGgxbTIgMGgxbTEgMGg1bTMgMGgybTEgMGgxbTEgMGgzbTEgMGgxbTIgMGgxTTQgMTguNWgybTQgMGgxbTIgMGgzbTIgMGgybTIgMGg0bTEgMGgybTEgMGgxbTEgMGgxbTEgMGgxbTIgMGgybTMgMGg0bTMgMGg0TTQgMTkuNWgxbTEgMGgzbTIgMGgxbTMgMGgxbTEgMGgybTEgMGgybTEgMGgybTIgMGgxbTEgMGgybTEgMGgybTEgMGgxbTIgMGgybTIgMGgzbTEgMGgxbTEgMGgxTTYgMjAuNWgxbTEgMGgxbTEgMGgybTEgMGg0bTQgMGgybTEgMGgxbTIgMGgxbTEgMGgxbTEgMGgxbTMgMGgxbTMgMGgybTYgMGgxbTEgMGgxbTIgMGgxTTUgMjEuNWgzbTEgMGgxbTIgMGgxbTIgMGgxbTEgMGg0bTIgMGgzbTYgMGgybTEgMGgxbTkgMGg2TTQgMjIuNWgybTEgMGgxbTEgMGgybTIgMGg1bTEgMGgybTIgMGg0bTMgMGgybTIgMGgybTEgMGgybTIgMGgybTEgMGgxbTIgMGgzbTIgMGgxTTUgMjMuNWgxbTIgMGgybTYgMGgybTIgMGg0bTIgMGg2bTEgMGgybTEgMGgxbTMgMGg0bTIgMGgzTTQgMjQuNWgxbTEgMGgxbTEgMGg1bTEgMGgxbTEgMGgxbTQgMGgxbTEgMGgybTIgMGgxbTEgMGgzbTEgMGgzbTIgMGg1bTEgMGgxbTEgMGgybTIgMGgyTTUgMjUuNWgxbTEgMGgybTMgMGgxbTUgMGgzbTUgMGgxbTMgMGg1bTIgMGgxbTIgMGgxbTIgMGgxbTEgMGgybTMgMGgxTTUgMjYuNWgxbTIgMGg1bTMgMGgzbTEgMGg0bTIgMGg1bTIgMGgxbTEgMGg2bTEgMGgxbTEgMGg5TTQgMjcuNWgxbTIgMGgybTMgMGgzbTQgMGg2bTEgMGgxbTMgMGgxbTIgMGgxbTEgMGgybTEgMGgxbTQgMGgybTMgMGgxbTMgMGgxTTQgMjguNWgybTEgMGgybTEgMGgxbTEgMGgxbTEgMGgybTQgMGgybTMgMGgybTEgMGgxbTEgMGgybTIgMGgybTQgMGg1bTEgMGgxbTEgMGgzTTQgMjkuNWgxbTIgMGgybTMgMGgybTQgMGgxbTEgMGgxbTEgMGgzbTEgMGgxbTMgMGgxbTIgMGgybTYgMGgxbTIgMGgxbTMgMGgyTTQgMzAuNWgxbTMgMGg3bTMgMGgxbTIgMGgxbTQgMGg2bTMgMGgxbTQgMGgxbTEgMGg3bTIgMGgyTTQgMzEuNWgybTYgMGgxbTQgMGgxbTEgMGgxbTEgMGgxbTEgMGgybTMgMGg1bTMgMGgxbTIgMGgxbTQgMGgybTEgMGgxTTQgMzIuNWgxbTMgMGg2bTEgMGgxbTEgMGg0bTIgMGgybTEgMGgybTIgMGgxbTQgMGgxbTMgMGgzbTEgMGgzbTEgMGgzbTIgMGgxTTUgMzMuNWgybTEgMGgybTMgMGgxbTEgMGgzbTEgMGgxbTIgMGgxbTMgMGg0bTEgMGgxbTEgMGgybTQgMGgxbTEgMGgxbTIgMGgzbTIgMGg0TTQgMzQuNWg1bTEgMGg1bTEgMGgxbTEgMGg0bTEgMGgxbTEgMGgzbTEgMGgxbTQgMGgybTEgMGg4bTEgMGgxbTEgMGgxbTIgMGgyTTQgMzUuNWgzbTIgMGgxbTIgMGg5bTEgMGg0bTMgMGgzbTIgMGgxbTEgMGgxbTEgMGgybTIgMGgxbTEgMGgxbTYgMGgyTTYgMzYuNWgxbTEgMGgxbTEgMGgzbTIgMGg1bTIgMGgxbTEgMGg0bTEgMGgxbTIgMGgxbTIgMGgxbTEgMGgxbTIgMGgybTEgMGgybTEgMGgxTTQgMzcuNWgxbTQgMGgxbTMgMGgybTEgMGgxbTIgMGgybTQgMGgxbTMgMGgxbTEgMGg1bTEgMGgxbTUgMGg1bTEgMGgxbTIgMGgxTTcgMzguNWg0bTEgMGg0bTIgMGgxMG0xIDBoMW0yIDBoMW0xIDBoMm0yIDBoMm0xIDBoMm0xIDBoNG0xIDBoNE00IDM5LjVoMW0xIDBoMW00IDBoMW0xIDBoNG0xIDBoMW0zIDBoMW0yIDBoMW0xIDBoNW0xIDBoMW0yIDBoMW0yIDBoMW00IDBoMW0zIDBoMU00IDQwLjVoMW01IDBoNG0xIDBoMW0xIDBoMW0xIDBoMW0yIDBoMW0xIDBoM20xIDBoM20yIDBoMW0xIDBoMW0yIDBoMW0xIDBoNm0xIDBoMm0xIDBoM000IDQxLjVoMW0zIDBoMm0xIDBoMW0yIDBoMW0zIDBoM20xIDBoMW0xIDBoM20xIDBoMW0yIDBoMW0xIDBoMm0xIDBoMW0zIDBoMm0yIDBoNG0yIDBoMW0xIDBoMU01IDQyLjVoMW0zIDBoMm0zIDBoMm0yIDBoNm03IDBoMm0yIDBoMW0xIDBoMW0xIDBoMW0yIDBoMW0xIDBoMW0xIDBoMW00IDBoMk01IDQzLjVoM20zIDBoMW0xIDBoMW0xIDBoMm0xIDBoNG0xIDBoMm0zIDBoMW0zIDBoMW0xIDBoM20yIDBoM20zIDBoMW0xIDBoMW0zIDBoMk00IDQ0LjVoM20zIDBoMW0yIDBoMW0xIDBoMW0zIDBoMW0yIDBoMW0xIDBoOG0xIDBoMm0zIDBoMTFtMyAwaDFNMTIgNDUuNWgxbTEgMGgxbTIgMGgxbTEgMGgxbTEgMGgybTMgMGgxbTMgMGgzbTEgMGgxbTIgMGgxbTEgMGgxbTEgMGgxbTIgMGgxbTMgMGgxTTQgNDYuNWg3bTEgMGgxbTEgMGgxbTEgMGgzbTEgMGgybTIgMGgxbTEgMGgxbTEgMGgxbTEgMGg1bTMgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgybTEgMGgyTTQgNDcuNWgxbTUgMGgxbTEgMGgxbTQgMGgxbTEgMGg4bTMgMGgxbTEgMGgxbTMgMGgxbTEgMGg3bTMgMGgxbTIgMGgyTTQgNDguNWgxbTEgMGgzbTEgMGgxbTEgMGgxbTIgMGgxbTIgMGgxbTEgMGgybTEgMGgybTEgMGg1bTIgMGgzbTEgMGgxMm0xIDBoMU00IDQ5LjVoMW0xIDBoM20xIDBoMW0xIDBoOG0xIDBoMm0xIDBoM20xIDBoMW0yIDBoMW0xIDBoM200IDBoMm0zIDBoMm0yIDBoMU00IDUwLjVoMW0xIDBoM20xIDBoMW0xIDBoMm0yIDBoMW0yIDBoMW0yIDBoNW0xIDBoMW0zIDBoMW00IDBoMm0xIDBoM200IDBoMW0yIDBoM000IDUxLjVoMW01IDBoMW0xIDBoMm0yIDBoMW0yIDBoMW0yIDBoMW0zIDBoMW0xIDBoMW0yIDBoMW0zIDBoM20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoM200IDBoMU00IDUyLjVoN20yIDBoMW0xIDBoMW0zIDBoMW0xIDBoMm0yIDBoNW04IDBoNG0xIDBoMm00IDBoNCIvPjxkZXNjPmh0dHBzOi8vd3d3LmRvdXlpbi5jb20vdXNlci9NUzR3TGpBQkFBQUFtejFwVEZ1YWxhekx2SElUck03bFkzWnpMMDVScko5X0J5SHZpOGNsODJnRmNnT2hEYmJNUjJoU1g3bjVNZzVsPC9kZXNjPjwvc3ZnPgo=","xiaohongshuQR":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OSA0OSIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMCAwaDQ5djQ5SDB6Ii8+PHBhdGggc3Ryb2tlPSIjMDAwMDAwIiBkPSJNNCA0LjVoN201IDBoMm0xIDBoMm0zIDBoMW01IDBoNG0yIDBoMW0xIDBoN000IDUuNWgxbTUgMGgxbTEgMGgybTIgMGgxbTEgMGg2bTQgMGgxbTUgMGgybTIgMGgxbTUgMGgxTTQgNi41aDFtMSAwaDNtMSAwaDFtMiAwaDJtMSAwaDFtMiAwaDFtMyAwaDFtMSAwaDFtMiAwaDFtMiAwaDFtMyAwaDFtMiAwaDFtMSAwaDNtMSAwaDFNNCA3LjVoMW0xIDBoM20xIDBoMW0xIDBoMW0zIDBoN20xIDBoNW0zIDBoMW0xIDBoM20xIDBoMW0xIDBoM20xIDBoMU00IDguNWgxbTEgMGgzbTEgMGgxbTEgMGgzbTEgMGgxbTEgMGgxbTMgMGgzbTEgMGgybTEgMGgybTIgMGgxbTEgMGgybTEgMGgxbTEgMGgzbTEgMGgxTTQgOS41aDFtNSAwaDFtMyAwaDJtMyAwaDFtMSAwaDRtMiAwaDJtMyAwaDFtMyAwaDFtMSAwaDFtNSAwaDFNNCAxMC41aDdtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDdNMTIgMTEuNWgzbTMgMGgxbTMgMGgybTEgMGgybTIgMGgxbTEgMGgxbTMgMGgxTTUgMTIuNWgxbTEgMGg0bTEgMGg2bTEgMGg0bTMgMGgxbTMgMGg0bTIgMGgzbTEgMGgybTEgMGgxTTUgMTMuNWgybTEgMGgxbTIgMGgxbTEgMGgxbTIgMGgxbTEgMGgzbTIgMGgybTEgMGg2bTEgMGgxbTEgMGgxbTEgMGgxbTIgMGgxbTMgMGgxTTcgMTQuNWgxbTIgMGgxbTEgMGgybTEgMGg1bTEgMGgxbTEgMGgybTMgMGgybTEgMGgxbTUgMGgxbTEgMGgxbTIgMGgyTTUgMTUuNWgybTEgMGgybTIgMGgxbTMgMGgxbTMgMGgxbTEgMGg1bTMgMGgxbTEgMGgybTEgMGgybTEgMGgxbTEgMGgybTIgMGgxTTQgMTYuNWgybTEgMGg0bTMgMGgxbTUgMGgzbTEgMGgybTIgMGgxbTcgMGg0bTMgMGgyTTYgMTcuNWgybTEgMGgxbTYgMGgybTIgMGgybTIgMGgxbTQgMGgxbTUgMGgxbTQgMGgxbTEgMGgxbTEgMGgxTTUgMTguNWgzbTEgMGgybTIgMGgybTQgMGgybTEgMGgxbTIgMGg1bTEgMGgxbTIgMGgxbTIgMGg0bTEgMGgxbTEgMGgxTTYgMTkuNWgybTUgMGgxbTEgMGgxbTEgMGgybTEgMGgybTIgMGgxbTIgMGgxbTIgMGgxbTEgMGgxbTIgMGgxbTEgMGgxbTEgMGg2TTUgMjAuNWgybTMgMGgxbTEgMGgxbTMgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgzbTEgMGgybTEgMGgxbTMgMGgxbTEgMGgyTTQgMjEuNWgxbTEgMGgxbTEgMGgxbTIgMGgybTIgMGgybTEgMGgybTIgMGgxbTQgMGgybTIgMGgybTIgMGgxbTEgMGgxbTIgMGgzTTQgMjIuNWgybTEgMGgxbTEgMGgzbTMgMGgxbTIgMGgybTEgMGgxbTMgMGgxbTIgMGg1bTIgMGgybTIgMGg0bTEgMGgxTTYgMjMuNWg0bTEgMGgybTIgMGgybTIgMGgxbTIgMGgzbTQgMGgxbTMgMGgybTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxTTUgMjQuNWgzbTEgMGgybTEgMGgxbTIgMGgxbTEgMGgxbTEgMGgybTEgMGgybTEgMGg1bTEgMGgxbTMgMGgxbTIgMGg1TTUgMjUuNWgybTEgMGgybTEgMGg1bTEgMGgxbTEgMGgybTEgMGgybTEgMGgxbTEgMGgxbTMgMGgxbTIgMGgybTMgMGgxbTEgMGgxTTQgMjYuNWg1bTEgMGgxbTEgMGgybTEgMGgxbTEgMGg3bTIgMGgybTIgMGgzbTQgMGgxbTEgMGg0TTQgMjcuNWgxbTIgMGgxbTQgMGgxbTEgMGgzbTEgMGgxbTEgMGg3bTMgMGgxbTIgMGgxbTEgMGgzbTIgMGgxbTEgMGgzTTQgMjguNWgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgybTQgMGgybTEgMGgybTEgMGgxbTMgMGgxbTIgMGgxbTQgMGgzbTIgMGg0TTYgMjkuNWgzbTIgMGgybTEgMGgxbTUgMGgzbTEgMGgxbTEgMGgybTEgMGg0bTMgMGgzbTEgMGgxbTEgMGgyTTQgMzAuNWgxbTIgMGgxbTIgMGgxbTIgMGgybTIgMGg0bTIgMGgxbTQgMGgybTEgMGgybTIgMGgybTIgMGgxbTEgMGgxbTIgMGgxTTQgMzEuNWgxbTEgMGgybTEgMGgxbTIgMGgxbTMgMGgxbTEgMGgxbTEgMGgybTEgMGgzbTIgMGgxbTEgMGgybTMgMGgxbTMgMGgxbTEgMGgyTTQgMzIuNWgybTIgMGgxbTEgMGgxbTEgMGgybTIgMGgybTEgMGgxbTEgMGgxbTEgMGgxbTUgMGgxbTUgMGgxbTIgMGgxbTIgMGgxbTEgMGgyTTQgMzMuNWgybTIgMGgybTEgMGg0bTEgMGgxbTUgMGgxbTMgMGgzbTEgMGgxbTIgMGgxbTQgMGgxbTEgMGgxTTQgMzQuNWg0bTIgMGgybTEgMGgxbTYgMGgxbTEgMGgybTEgMGgzbTEgMGgybTEgMGgybTEgMGgxbTEgMGgxbTEgMGgybTMgMGgxTTQgMzUuNWg1bTUgMGgxbTEgMGgxbTIgMGgxbTEgMGgxbTQgMGgxbTEgMGg1bTEgMGgzbTEgMGgxbTMgMGgxbTEgMGgxTTQgMzYuNWgybTMgMGg0bTEgMGgxbTEgMGgxbTYgMGgxbTEgMGgxbTMgMGgxbTMgMGgxbTEgMGg4bTEgMGgxTTEyIDM3LjVoNm0yIDBoMW0zIDBoMm0yIDBoM20xIDBoMW0xIDBoMW0xIDBoMW0zIDBoM000IDM4LjVoN20zIDBoMm0yIDBoMm0xIDBoNG0yIDBoM20xIDBoMW0xIDBoNG0xIDBoMW0xIDBoM000IDM5LjVoMW01IDBoMW0xIDBoMW0xIDBoMm0xIDBoMm0xIDBoMm01IDBoM20zIDBoMW0xIDBoMm0zIDBoMW0yIDBoMU00IDQwLjVoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoNG0yIDBoMW0yIDBoN20xIDBoMTFNNCA0MS41aDFtMSAwaDNtMSAwaDFtMSAwaDFtMSAwaDNtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDNtMiAwaDNtMiAwaDJtMiAwaDFtMyAwaDJNNCA0Mi41aDFtMSAwaDNtMSAwaDFtNCAwaDFtMyAwaDZtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDFtMyAwaDFtMSAwaDNtMSAwaDJNNCA0My41aDFtNSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMyAwaDFtMiAwaDJtMiAwaDJtMiAwaDJtNSAwaDFtMSAwaDJtMiAwaDFNNCA0NC41aDdtNCAwaDJtMiAwaDJtNiAwaDNtMSAwaDFtMiAwaDNtMSAwaDFtMSAwaDMiLz48ZGVzYz5odHRwczovL3d3dy54aWFvaG9uZ3NodS5jb20vdXNlci9wcm9maWxlLzYzNGI5MTRkMDAwMDAwMDAxODAyOWM1NDwvZGVzYz48L3N2Zz4K"};
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 const events = {
@@ -1968,24 +1961,21 @@ function dismiss() {
 }
 const redbook = '\u5c0f\u7ea2\u4e66';
 function author() {
-  const douyinAction = social.douyinProfile ? '扫码看主页' : '扫码搜索';
-  function code(platform, action, link, src) {
+  function code(platform, link, src) {
     return '<a class="qr" target="_blank" rel="noopener noreferrer" href="' + escapeText(link) + '">' +
-      '<span><b>' + platform + '</b>' + action + '</span>' +
-      '<img alt="' + platform + '二维码" src="' + src + '"></a>';
+      '<img alt="' + platform + '二维码" src="' + src + '">' +
+      '<span>' + platform + '主页' + icon('external') + '</span></a>';
   }
   dialog(
     'author',
-    '关注作者',
+    '关注 ' + social.author,
     '<p>扫码或轻点，看新场景和实车展示</p>' +
     '<div class="profiles">' +
-      '<div>' + code('抖音', douyinAction, social.douyinLink, social.douyinQR) +
-        '<button data-do="douyin" title="复制抖音号" aria-label="复制抖音号 ' + social.douyin + '">' +
-          social.douyin + icon('copy') + '</button></div>' +
-      '<div>' + code(redbook, '扫码看主页', social.xiaohongshu, social.xiaohongshuQR) +
-        '<a target="_blank" rel="noopener noreferrer" href="' + escapeText(social.xiaohongshu) + '">' +
-          '打开主页' + icon('external') + '</a></div>' +
-    '</div>'
+      code('抖音', social.douyinProfile, social.douyinQR) +
+      code(redbook, social.xiaohongshu, social.xiaohongshuQR) +
+    '</div>' +
+    '<button class="profile-id" data-do="douyin" title="复制抖音号" aria-label="复制抖音号 ' + social.douyin + '">' +
+      '抖音号 ' + social.douyin + icon('copy') + '</button>'
   );
 }
 async function copy(text, msg) {
@@ -2026,7 +2016,8 @@ function share() {
       icon('download') +
       '下载 HTML</a></div><small>更多场景可访问 html.gameapi.cloud</small><hr>' +
       '<button class="follow" data-do="author">扫码关注作者' + icon('right') + '</button>' +
-      '<div class="social"><button data-do="douyin">复制抖音号</button><a target="_blank" rel="noopener noreferrer" href="' +
+      '<div class="social"><a target="_blank" rel="noopener noreferrer" href="' +
+      escapeText(social.douyinProfile) + '">抖音主页 ↗</a><a target="_blank" rel="noopener noreferrer" href="' +
       escapeText(social.xiaohongshu) + '">' + redbook + '主页 ↗</a></div>'
   );
 }

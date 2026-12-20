@@ -59,7 +59,7 @@ window.addEventListener('scene:openness', event => setOpenness(event.detail));
 
 ## 更新作者二维码
 
-`scripts/site.json` 中的 `douyin` 是可复制的数字账号，`xiaohongshu` 是公开主页网址。默认用抖音号生成用户搜索码。核实抖音公开主页后可添加 `douyinProfile` 字段，使用含作者标识的完整主页网址。请避开指向访客自己的 `/user/self`。
+在 `scripts/site.json` 中用 `author` 设置作者名，`douyin` 设置可复制的数字账号。用 `douyinProfile` 和 `xiaohongshu` 设置两个平台的公开主页网址。请核实链接对应作者本人，避开指向访客自己的 `/user/self`。
 
 仅在变更目标地址时需要安装二维码生成工具。常规构建直接使用 `scripts/qr/` 下的 SVG，并把两张码嵌入首页。发布前请从页面截图解码，核对两张码与相应链接。
 

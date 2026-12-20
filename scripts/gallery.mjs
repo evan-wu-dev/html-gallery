@@ -23,12 +23,9 @@ function sync(file, content) {
 // Keep normal builds dependency-free. Refresh QR codes only when a link changes.
 const social = JSON.parse(read('scripts/site.json'));
 verify(typeof social.douyin === 'string' && /^\d+$/.test(social.douyin), 'Expected a numeric Douyin ID');
-if (social.douyinProfile) {
-  const profile = new URL(social.douyinProfile);
-  verify(profile.protocol === 'https:' && profile.hostname === 'www.douyin.com' &&
-    /^\/user\/(?!self\/?$)[\w-]+\/?$/.test(profile.pathname), 'Expected a public Douyin profile URL');
-}
-const douyin = social.douyinProfile || 'https://www.douyin.com/search/' + social.douyin + '?type=user';
+verify(typeof social.author === 'string' && social.author.trim(), 'Expected an author name');
+verify(/^https:\/\/www\.douyin\.com\/user\/(?!self\/?$)[\w-]+\/?$/.test(social.douyinProfile), 'Expected a public Douyin profile URL');
+verify(/^https:\/\/www\.xiaohongshu\.com\/user\/profile\/[\w-]+\/?$/.test(social.xiaohongshu), 'Expected a public Xiaohongshu profile URL');
 const refresh = process.argv.includes('--update-qr');
 verify(!(refresh && check), 'Run --update-qr separately from --check');
 async function qrCode(platform, url) {
@@ -43,8 +40,7 @@ async function qrCode(platform, url) {
   verify(svg.includes(description), 'Outdated ' + file + '. Run node scripts/gallery.mjs --update-qr');
   return 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
 }
-social.douyinLink = douyin;
-social.douyinQR = await qrCode('douyin', douyin);
+social.douyinQR = await qrCode('douyin', social.douyinProfile);
 social.xiaohongshuQR = await qrCode('xiaohongshu', social.xiaohongshu);
 
 // Carry the license and just the glyphs this document needs, even when downloaded.
