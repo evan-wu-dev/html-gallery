@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d14">
 <title>泊光 · 车机氛围馆</title>
-<meta name="description" content="为驻车时光准备的互动风景。收藏喜欢的场景，轻点、挥手或用语音切换。">
+<meta name="description" content="为驻车时光准备的互动风景。张开手掌俯瞰霓虹之城，收拢回到雨夜街道。也能用双指张合体验。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23080d14'/%3E%3Cpath d='M4 23L14 7l10 16 4-7 5 7M5 28h26' stroke='%2399eee4' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <style>/* style */</style>
 </head>
@@ -68,6 +68,11 @@
     </div>
     <div class="bottom">
       <div><strong id="playing"></strong><span id="hint"></span></div>
+      <div class="spread" role="group" aria-label="模拟手掌张合">
+        <button data-do="gather" title="收拢"></button>
+        <input type="range" id="spread" min="0" max="100" value="0" aria-label="手掌张开程度">
+        <button data-do="expand" title="张开"></button>
+      </div>
       <div class="tools">
         <button data-do="like" aria-label="收藏"><i data-icon="heart"></i></button>
         <button data-do="share" aria-label="分享与下载"><i data-icon="share"></i></button>
@@ -77,7 +82,7 @@
     </div>
   </div>
 </section>
-<button id="cam" data-do="stopCamera" aria-label="关闭隔空挥手" hidden><i data-icon="palm"></i>关闭挥手</button>
+<button id="cam" data-do="stopCamera" aria-label="关闭摄像头手势" hidden><i data-icon="palm"></i><span>准备中</span><i data-icon="x"></i></button>
 <div id="layer" hidden>
   <section id="panel" role="dialog" aria-labelledby="heading" aria-modal="true" tabindex="-1">
     <button class="close" data-do="close" aria-label="关闭"><i data-icon="x"></i></button>

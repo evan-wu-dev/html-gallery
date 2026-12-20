@@ -41,6 +41,7 @@ function soundUI(enabled) {
   });
 }
 function teardown() {
+  stopPreview();
   pending?.abort();
   pending = null;
   if (frame) {
@@ -98,11 +99,10 @@ function attachTouch(w, scene) {
       if (e.pointerType === 'mouse') reveal();
       const p = points.get(e.pointerId);
       if (!p || moved) return;
-      // One finger along an edge, or two fingers anywhere. The centre stays
-      // available for touching, rotating and drawing inside each scene.
+      // The child owns two-finger gestures. Only a single edge swipe navigates.
       const dx = e.clientX - p.x;
       if (
-        (p.edge || points.size > 1) &&
+        p.edge && points.size === 1 &&
         Math.abs(dx) > Math.max(68, w.innerWidth * 0.068) &&
         Math.abs(dx) > Math.abs(e.clientY - p.y) * 1.6
       ) {
@@ -125,6 +125,15 @@ function attachTouch(w, scene) {
     w.addEventListener(event, signal, { capture: true, passive: true })
   );
   w.addEventListener('keydown', keys, true);
+  w.addEventListener('scene:manual', (e) => {
+    if (frame?.contentWindow !== w) return;
+    manualOverride();
+    showSpread(e.detail);
+    reveal();
+  });
+  w.addEventListener('scene:openness', (e) => {
+    if (frame?.contentWindow === w && performance.now() > manualUntil) showSpread(e.detail);
+  });
   if (scene === 0) {
     w.document.querySelector('.controls')?.removeAttribute('tabindex');
     const button = w.document.querySelector('#music');
@@ -151,6 +160,10 @@ async function enter(i, viaHistory = false) {
     loader = $('.loader');
   $('#playing').textContent = s.title;
   $('#hint').textContent = s.hint;
+  $('[data-do="gather"]').textContent = s.closed;
+  $('[data-do="expand"]').textContent = s.open;
+  $('#spread').setAttribute('aria-label', s.title + '，从' + s.closed + '到' + s.open);
+  showSpread(0);
   $('#stage').style.background = 'center / cover no-repeat url("pages/' + s.slug + '/preview.jpg")';
   bindButtons('sound', (b) => (b.disabled = true));
   loader.hidden = false;
@@ -178,6 +191,8 @@ async function enter(i, viaHistory = false) {
       attachTouch(child.contentWindow, i);
       child.style.opacity = 1;
       loader.hidden = true;
+      if (camera) camera.last = null;
+      if (previewOnLoad === i) previewSpread();
       reveal();
     };
     // Only local, committed entries can appear in the manifest.
@@ -186,6 +201,7 @@ async function enter(i, viaHistory = false) {
     $('#stage').append(child);
   } catch (e) {
     if (task !== pending) return;
+    stopCamera();
     loader.textContent = '加载失败，轻点重试';
     loader.disabled = false;
     player.classList.remove('quiet');
@@ -201,6 +217,8 @@ function route() {
 }
 function keys(e) {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.id === 'spread') return;
+  if (current < 0 && ['ArrowUp','ArrowDown'].includes(e.key)) return;
   if (!layer.hidden) {
     if (e.key === 'Escape') dismiss();
     return;
@@ -210,6 +228,8 @@ function keys(e) {
     Escape: () => leave(),
     ArrowRight: () => step(1),
     ArrowLeft: () => step(-1),
+    ArrowUp: () => setSpread(Number($('#spread').value) / 100 + .1),
+    ArrowDown: () => setSpread(Number($('#spread').value) / 100 - .1),
     ' ': effect,
     f: toggleFull,
     m: () => setSound(!sound),

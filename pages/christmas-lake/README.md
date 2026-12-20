@@ -23,3 +23,9 @@
 - Canvas 2D 绘制树顶星、驯鹿、雪橇与空中的光点。Web Audio 实时合成音乐。
 - 全屏功能取决于浏览器支持。页面无需摄像头、麦克风、账号或远程资源。
 - 夜景底图和手写祝福由 AI 生成。树、灯光、雪橇和动画由程序绘制。视觉灵感来自 [WebGPU Toys · Christmas](https://webgpu.toys/christmas/) 和[鎏金星河](https://github.com/scsunchen/particle-xmas-tree)。
+
+## 手掌张合
+
+松针和灯珠随手掌展开，化作旋转的星云。收拢时，星光重新聚成圣诞树。
+
+在[场景馆](https://html.gameapi.cloud/#christmas-lake)点「手势」可看演示或主动开启摄像头。触屏上双指张合、键盘上按 ↑ 和 ↓ 也可调节，独立文件离线可用。

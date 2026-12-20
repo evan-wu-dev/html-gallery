@@ -185,6 +185,15 @@
           boost = 0,
           center = 991,
           hiss;
+        // A sustained draft feeds the whole hearth. A quick opening also
+        // kicks loose a burst of sparks, independent of the frame rate.
+        let draft = 0, burst = 0, updraft = 0;
+        window.addEventListener('scene:openness', ({ detail }) => {
+          if (!Number.isFinite(detail)) return;
+          const next = clamp(detail);
+          burst = Math.min(56, burst + 56 * Math.max(0, next - draft));
+          draft = next;
+        });
         function layout() {}
         function ambience() {
           hiss = noise(231, 0.6, 0.23);
@@ -215,7 +224,8 @@
             throwEmber(center + random() * 75 - 37, 560 + random() * 72, 1);
         }
         function furnace() {
-          const time = 100 + t * 3.7;
+          updraft += draft * dt * 1.65;
+          const time = 100 + t * 3.7 + updraft;
           const cols = new Float32Array(280);
           for (let i = 0; i < 280; i++) {
             const x = 622 + i * 2.54;
@@ -225,9 +235,11 @@
               edge *
               (0.24 +
                 power * 0.32 +
+                draft * (0.22 + 0.21 * sample(i / 18, time * 0.39)) +
                 sample(i / 31, time * 0.51) * 0.31 +
                 0.075 * Math.sin(i * 0.128 + t * 0.78));
           }
+          const exposure = 1 - draft * 0.13;
           for (let row = 0, idx = 0; row < 179; row++) {
             const h = (178 - row) / 178,
               v = row * 0.041 + time;
@@ -247,7 +259,7 @@
               const force = cols[Math.max(0, Math.min(279, Math.round(col + drag * 7)))];
               const f = force * (plume + 0.04) - h * 0.79;
               const flamelet = smooth(f * 7 + 0.36);
-              const hot = clamp(f * 3.8);
+              const hot = clamp(f * 3.8) * exposure;
               data[idx] = Math.min(255, 183 + hot * 280);
               data[idx + 1] = Math.min(255, 43 + hot * 202);
               data[idx + 2] = hot * hot * 159 + 6;
@@ -273,7 +285,7 @@
               pop = t + random() ** 2 * 0.71 + 0.047;
               accent();
             }
-            hiss.frequency.setTargetAtTime(260 + 71 * Math.sin(t * 2) + 126 * boost, audio.currentTime, 0.09);
+            hiss.frequency.setTargetAtTime(260 + 71 * Math.sin(t * 2) + 126 * boost + 202 * draft, audio.currentTime, 0.09);
           }
           ctx.save();
           ctx.clip(panes);
@@ -283,9 +295,9 @@
             dot(x, y, 0.5 + c * 1.85, '#d1e8ff', 0.16 + d * 0.6);
           }
           ctx.restore();
-          const wave = 0.86 + 0.088 * Math.sin(9.72 * t) + 0.05 * Math.sin(16.2 * t) + 0.3 * boost;
+          const wave = 0.86 + 0.088 * Math.sin(9.72 * t) + 0.05 * Math.sin(16.2 * t) + 0.3 * boost + 0.39 * draft;
           ctx.fillStyle = '#170600';
-          ctx.globalAlpha = 0.15 - 0.12 * wave;
+          ctx.globalAlpha = Math.max(0, 0.15 - 0.12 * wave);
           ctx.fillRect(0, 0, 1672, 941);
           ctx.globalCompositeOperation = 'lighter';
           halo(glow, 990, 621, 632, wave * 0.41, 551);
@@ -301,6 +313,10 @@
             halo(glow, x, y, 66, p);
             halo(glow, x, y, 10, p, 26);
           }
+          if (draft > 0) {
+            halo(glow, 986, 402, 671, draft * wave * 0.27, 409);
+            halo(glow, 972, 796, 607, draft * 0.36, 109);
+          }
           furnace();
           ctx.save();
           ctx.clip(hearth);
@@ -309,11 +325,16 @@
           halo(glow, 991, 590, 408, 0.38 * wave, 369);
           ctx.restore();
           ctx.save();
-          ctx.globalAlpha = 0.34;
+          ctx.globalAlpha = 0.34 - draft * 0.16;
           ctx.drawImage(front.canvas, 656, 352, 673, 284);
-          ctx.globalAlpha = 0.54;
+          ctx.globalAlpha = 0.54 - draft * 0.23;
           ctx.drawImage(front.canvas, 619, 476, 659, 211);
           ctx.restore();
+          burst += draft * dt * 39;
+          while (burst >= 1) {
+            burst--;
+            throwEmber(727 + random() * 515, 514 + random() * 76, 0.8 + draft * 1.5);
+          }
           for (const [x, y] of sparks) {
             const k = 0.65 + 0.26 * Math.sin(x + t * 8) + 0.23 * boost;
             halo(glow, x, y + 25, 85, k, 84);
@@ -341,7 +362,7 @@
             ctx.lineWidth = spark.size;
             ctx.beginPath();
             ctx.moveTo(spark.x, spark.y);
-            ctx.lineTo(spark.x - 0.02 * spark.dx, spark.y + spark.dy * 0.025);
+            ctx.lineTo(spark.x - 0.02 * spark.dx, spark.y + spark.dy * (0.025 + draft * 0.017));
             ctx.stroke();
           }
         }
@@ -520,6 +541,85 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 */
 @font-face{font-family:"Park Sans";font-weight:500;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}</style>
 <script>
+// Shared by the player and the offline file. No camera or network access here.
+(() => {
+  let value = 0, target = 0, frame = 0, last = 0;
+  const fingers = new Map();
+  let pinch = false, before = 0, cancelling = false;
+  const distance = () => {
+    const [a, b] = fingers.values();
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  const emit = (type, detail) => window.dispatchEvent(new CustomEvent('scene:' + type, { detail }));
+  function move(t) {
+    const dt = Math.min(70, t - last);
+    last = t;
+    value += (target - value) * (1 - Math.exp(-dt / 105));
+    if (Math.abs(value - target) < 0.002) value = target;
+    frame = value === target ? 0 : requestAnimationFrame(move);
+    emit('openness', value);
+  }
+  function set(n, manual) {
+    if (!Number.isFinite(n)) return;
+    target = Math.max(0, Math.min(1, n));
+    if (manual) emit('manual', target);
+    if (!frame) {
+      last = performance.now() - 16;
+      frame = requestAnimationFrame(move);
+    }
+  }
+  window.addEventListener('scene:set-openness', e => set(e.detail, false));
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest?.('button,a,input')) return;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      set(target + (e.key === 'ArrowUp' ? .1 : -.1), true);
+    }
+  });
+  function touch(e) {
+    if (e.pointerType !== 'touch' || cancelling) return;
+    if (e.type === 'pointerdown') {
+      if (e.target.closest?.('button,a,input') || e.target.shadowRoot) return;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, node: e.target });
+      if (fingers.size === 2) {
+        pinch = true;
+        before = distance();
+        // Retire the first finger's tap or drag once it becomes a pinch.
+        const [id, finger] = fingers.entries().next().value;
+        cancelling = true;
+        finger.node.dispatchEvent(new PointerEvent('pointercancel', {
+          bubbles: true, pointerId: id, pointerType: 'touch', isPrimary: true
+        }));
+        cancelling = false;
+      }
+    }
+    const f = fingers.get(e.pointerId);
+    if (!f) return;
+    if (e.type === 'pointermove') {
+      f.x = e.clientX;
+      f.y = e.clientY;
+      if (pinch && fingers.size === 2) {
+        const now = distance();
+        const travel = Math.max(86, Math.min(220, .31 * Math.min(innerWidth, innerHeight)));
+        set(target + (now - before) / travel, true);
+        before = now;
+      }
+    }
+    if (pinch) {
+      if (e.cancelable) e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+    if (e.type === 'pointerup' || e.type === 'pointercancel') {
+      fingers.delete(e.pointerId);
+      if (fingers.size === 2) before = distance();
+      if (!fingers.size) pinch = false;
+    }
+  }
+  for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
+    window.addEventListener(type, touch, { capture: true, passive: false });
+  }
+  window.addEventListener('blur', () => { fingers.clear(); pinch = false; });
+})();
 if(window.self===window.top){
   (() => {
     const controls=document.createElement('div');

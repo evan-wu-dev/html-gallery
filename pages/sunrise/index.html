@@ -71,6 +71,10 @@ world.addEventListener('pointerup',e=>{
   tap=null;
 });
 window.addEventListener('scene:action',()=>play((left+right)/2,(top+bottom)*.5));
+let openness=0;
+window.addEventListener('scene:openness',e=>{
+  if(Number.isFinite(e.detail))openness=clamp(e.detail);
+});
 const texture = (w,h,draw) => {
   const c=document.createElement('canvas');c.width=w;c.height=h;
   draw(c.getContext('2d'),w,h);
@@ -142,6 +146,7 @@ const sunX=1028, horizon=571;
 const gulls=list(19,()=>[rand(),rand(),rand(),rand(),rand()]);
 const light=flare([[0,'#fffce9'],[.09,'#ffed8eea'],[.28,'#ffa12b84'],[.65,'#ff662826'],[1,'#ff310000']]);
 const glitter=list(1240,()=>[rand(),rand(),rand(),rand(),rand()]);
+const flock=list(34,()=>[rand(),rand(),rand(),rand(),rand()]);
 function soundscape(){
   noise(550,.29,.116,.62);
   noise(1520,.13,.143,.86);
@@ -171,7 +176,7 @@ function makeWater(){
     }`);
   add(gl.FRAGMENT_SHADER,`
     precision highp float;
-    uniform float t, strength;
+    uniform float t, strength, spread;
     uniform sampler2D base;
     varying vec2 coord;
     // Directional wind waves on a horizontal sea plane.
@@ -194,7 +199,7 @@ function makeWater(){
              +.53*swell(ray,vec2(.24,.97),700.,.5,5.23);
       normal+=small*.34;
       float n=normal.y;
-      float zone=exp(-pow(abs(ray.x-.13*normal.x),2.)*6.1);
+      float zone=exp(-pow(abs(ray.x-.13*normal.x),2.)*(6.1-3.55*spread));
       float gleam=zone*smoothstep(.3,2.6,n)*(.84-depth*.13);
       vec3 unlit=texture2D(base,coord/vec2(1672.,941.)).rgb;
       vec3 hue=vec3(1.,.66,.34);
@@ -218,10 +223,12 @@ function makeWater(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,photo);
   const area=gl.getUniformLocation(p,'area'), seconds=gl.getUniformLocation(p,'t'),power=gl.getUniformLocation(p,'strength');
+  const spread=gl.getUniformLocation(p,'spread');
   return (t,intensity)=>{
     gl.viewport(0,0,effects.width,effects.height);
     gl.uniform4f(area,left,horizon,right-left,bottom-horizon);
     gl.uniform1f(seconds,t);gl.uniform1f(power,intensity);
+    gl.uniform1f(spread,openness);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   };
 }
@@ -236,13 +243,13 @@ function layout(d){
 effects.addEventListener('webglcontextlost',e=>{e.preventDefault();sea=null;});
 effects.addEventListener('webglcontextrestored',()=>{sea=makeWater();});
 // Wings have distinct wrist and tip beats, with short intervals of soaring.
-function gull(x,y,r,t,phase){
+function gull(x,y,r,t,phase,bank=0){
   const beat=6.3*t+phase;
   const active=ease(.53+.85*sin(t*.82+phase));
   const elbow=sin(beat)*active;
   const tip=sin(beat-.64)*active;
   g.save();g.translate(x,y);g.scale(r,r);
-  g.rotate(.19*sin(phase+t*.73)-.06);
+  g.rotate(.19*sin(phase+t*.73)-.06+bank);
   g.fillStyle='#261d26';
   g.beginPath();g.ellipse(0,0,.18,.053,-.1,0,TAU);g.fill();
   for(const side of [-1,1]){
@@ -257,18 +264,44 @@ function gull(x,y,r,t,phase){
   }
   g.restore();
 }
+function firstFlight(t){
+  // Two flights rise from the sun's reflection, then bank into a loose V.
+  const span=right-left, height=horizon-top;
+  const count=span<720?18:flock.length;
+  for(let i=0;i<count;i++){
+    const [a,b,c,d,e]=flock[i];
+    const side=i%2?1:-1, wing=i%4<2?1:-1;
+    const p=openness*(.64+.36*smooth(openness*2-.7*c));
+    const phase=t*.51+TAU*d;
+    const u=(.16+.74*a+.046*cos(phase))*p;
+    const dx=side<0?sunX-left:right-sunX;
+    const x=sunX+side*dx*u+(e-.5)*min(96,span*.13);
+    const arc=.54+.15*wing+.23*sin(3.6*a)-.12*b;
+    const y=horizon-31-18*e-p*(height-65)*arc+14*cos(phase*1.3)+p*32*sin(phase+c);
+    const size=(6+20*b*b+9*d)*(.29+.8*p)*min(1,span/642+.18);
+    g.globalAlpha=smooth(p*3)*(.55+.43*d);
+    gull(x,y,size,t*(1.05+.4*e),c*TAU,side*(.085-.27*sin(PI*a)));
+  }
+}
 function paint(t,age){
   const surge=sin(clamp(age/13)*PI)**2;
   const cycle=.5+.5*sin(t*.081-.34);
-  const lum=.22+.45*cycle+.50*surge;
-  const y=horizon-24-cycle*72-surge*36;
+  const lum=.22+.45*cycle+.50*surge+.68*openness;
+  const rest=horizon-24-cycle*72-surge*36;
+  const y=rest+openness*(top+(horizon-top)*.49-21*cycle-18*surge-rest);
   if(sea)sea(t,lum);
   g.save();
   g.globalCompositeOperation='lighter';
   glow(light,sunX,horizon-4,650,180,.18+.09*lum);
   glow(light,sunX,y,720,720,.41+.25*lum);
-  glow(light,sunX,y,275,275,.81);
+  glow(light,sunX,y,275,275,.81-.24*openness);
   glow(light,sunX,y,550,12,.35);
+  if(openness>0){
+    // High sun and its widening path of warm light also work in 2D mode.
+    glow(light,sunX,y,1080,925,.35*openness);
+    glow(light,sunX,horizon+193,716,682,.28*openness);
+    glow(light,sunX,horizon,1560,254,.31*openness);
+  }
   g.restore();
   g.save();g.beginPath();g.rect(0,0,X,horizon);g.clip();
   const sun=g.createLinearGradient(0,y-35,0,y+35);
@@ -279,7 +312,7 @@ function paint(t,age){
   for(let i=0;i<glitter.length;i++){
     const [a,b,c,d,e]=glitter[i], k=fract(a+.012*t);
     const z=k*k;
-    const px=sunX+(b-.5)*(96+515*k)+13*cos(2*t+e*TAU);
+    const px=sunX+(b-.5)*(96+515*k)*(1+.76*openness)+13*cos(2*t+e*TAU);
     const py=horizon+2+z*368;
     const q=sin(1.9*t+e*TAU)+.7*cos(c*5.6+t*3.7);
     const intensity=clamp(q-.60)*exp(-((b-.5)**2)*16)*(.38+.75*lum)*smooth((1-k)*20);
@@ -292,6 +325,7 @@ function paint(t,age){
   }
   g.restore();
   const span=right-left;
+  if(openness>0)firstFlight(t);
   g.globalAlpha=.91;
   for(let i=0;i<gulls.length;i++){
     const [a,b,c,d,e]=gulls[i];
@@ -436,6 +470,85 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 */
 @font-face{font-family:"Park Sans";font-weight:500;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}</style>
 <script>
+// Shared by the player and the offline file. No camera or network access here.
+(() => {
+  let value = 0, target = 0, frame = 0, last = 0;
+  const fingers = new Map();
+  let pinch = false, before = 0, cancelling = false;
+  const distance = () => {
+    const [a, b] = fingers.values();
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  const emit = (type, detail) => window.dispatchEvent(new CustomEvent('scene:' + type, { detail }));
+  function move(t) {
+    const dt = Math.min(70, t - last);
+    last = t;
+    value += (target - value) * (1 - Math.exp(-dt / 105));
+    if (Math.abs(value - target) < 0.002) value = target;
+    frame = value === target ? 0 : requestAnimationFrame(move);
+    emit('openness', value);
+  }
+  function set(n, manual) {
+    if (!Number.isFinite(n)) return;
+    target = Math.max(0, Math.min(1, n));
+    if (manual) emit('manual', target);
+    if (!frame) {
+      last = performance.now() - 16;
+      frame = requestAnimationFrame(move);
+    }
+  }
+  window.addEventListener('scene:set-openness', e => set(e.detail, false));
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest?.('button,a,input')) return;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      set(target + (e.key === 'ArrowUp' ? .1 : -.1), true);
+    }
+  });
+  function touch(e) {
+    if (e.pointerType !== 'touch' || cancelling) return;
+    if (e.type === 'pointerdown') {
+      if (e.target.closest?.('button,a,input') || e.target.shadowRoot) return;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, node: e.target });
+      if (fingers.size === 2) {
+        pinch = true;
+        before = distance();
+        // Retire the first finger's tap or drag once it becomes a pinch.
+        const [id, finger] = fingers.entries().next().value;
+        cancelling = true;
+        finger.node.dispatchEvent(new PointerEvent('pointercancel', {
+          bubbles: true, pointerId: id, pointerType: 'touch', isPrimary: true
+        }));
+        cancelling = false;
+      }
+    }
+    const f = fingers.get(e.pointerId);
+    if (!f) return;
+    if (e.type === 'pointermove') {
+      f.x = e.clientX;
+      f.y = e.clientY;
+      if (pinch && fingers.size === 2) {
+        const now = distance();
+        const travel = Math.max(86, Math.min(220, .31 * Math.min(innerWidth, innerHeight)));
+        set(target + (now - before) / travel, true);
+        before = now;
+      }
+    }
+    if (pinch) {
+      if (e.cancelable) e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+    if (e.type === 'pointerup' || e.type === 'pointercancel') {
+      fingers.delete(e.pointerId);
+      if (fingers.size === 2) before = distance();
+      if (!fingers.size) pinch = false;
+    }
+  }
+  for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
+    window.addEventListener(type, touch, { capture: true, passive: false });
+  }
+  window.addEventListener('blur', () => { fingers.clear(); pinch = false; });
+})();
 if(window.self===window.top){
   (() => {
     const controls=document.createElement('div');

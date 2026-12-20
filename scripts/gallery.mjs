@@ -40,7 +40,7 @@ for (const [i, item] of catalog.entries()) {
   verify(typeof slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug), `Invalid slug at entry ${i + 1}`);
   verify(!seen.has(slug), `Duplicate slug: ${slug}`);
   seen.add(slug);
-  for (const key of ['title', 'description', 'category', 'hint', 'action']) {
+  for (const key of ['title', 'description', 'category', 'hint', 'action', 'closed', 'open']) {
     verify(typeof item[key] === 'string' && item[key].trim(), `Missing ${key} for ${slug}`);
   }
   verify(
@@ -55,7 +55,9 @@ for (const [i, item] of catalog.entries()) {
   let page = read(path);
   if (slug !== 'christmas-lake') {
     const fonts = slug === 'midnight' ? controlType + '\n' + clockType : controlType;
-    const controls = read('scripts/standalone.html').trim().replace('/* fonts */', () => fonts);
+    const controls = read('scripts/standalone.html').trim()
+      .replace('/* fonts */', () => fonts)
+      .replace('/* spread */', () => read('scripts/spread.js').trim());
     const marker = /<!-- standalone:start -->[\s\S]*?<!-- standalone:end -->/;
     const updated = marker.test(page)
       ? page.replace(marker, () => controls)
@@ -64,6 +66,7 @@ for (const [i, item] of catalog.entries()) {
     if (page !== updated) sync(path, updated);
     page = updated;
   }
+  verify(page.includes("scene:openness") && page.includes(read('scripts/spread.js').trim()), 'Missing gesture support: ' + slug);
   verify(/<!doctype html>/i.test(page) && /<title>.+<\/title>/i.test(page), `Invalid HTML: ${dir}`);
   const image = readFileSync(dir + '/preview.jpg');
   verify(image[0] === 255 && image[1] === 216, `Expected a JPEG cover: ${dir}`);
@@ -80,6 +83,7 @@ for (const [i, item] of catalog.entries()) {
   </article>`;
   cards.push(card);
   verify(statSync('assets/' + slug + '.webp').size > 0, 'Missing cover: ' + slug);
+  verify(statSync('assets/open-' + slug + '.webp').size > 0, 'Missing gesture preview: ' + slug);
   if (item.hero) verify(statSync(item.hero).size > 0, 'Missing featured artwork');
   entries.unshift(`### ${number} · [${name}](${url})
 

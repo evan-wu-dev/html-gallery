@@ -71,6 +71,10 @@ world.addEventListener('pointerup',e=>{
   tap=null;
 });
 window.addEventListener('scene:action',()=>play((left+right)/2,(top+bottom)*.5));
+let openness=0;
+window.addEventListener('scene:openness',e=>{
+  if(Number.isFinite(e.detail))openness=clamp(e.detail);
+});
 const texture = (w,h,draw) => {
   const c=document.createElement('canvas');c.width=w;c.height=h;
   draw(c.getContext('2d'),w,h);
@@ -141,6 +145,7 @@ window.addEventListener('scene:sound',e=>soundState(!!e.detail));
 const stars=list(204,()=>[rand()*X,rand()*615,rand(),rand()*TAU]);
 const meteors=list(26,()=>[rand()*X,rand(),rand(),rand(),rand()]);
 const halo=flare([[0,'#fdffff'],[.12,'#aefcff8f'],[.34,'#abecff2e'],[1,'#4798ff00']]);
+const shower=list(78,()=>[rand(),rand(),rand(),rand(),rand()]);
 function strand(hues){
   return texture(8,384,(ctx,w,h)=>{
     const ramp=ctx.createLinearGradient(0,h,0,0);
@@ -153,6 +158,7 @@ const silk=[
   strand([[0,'#977efe00'],[.05,'#6470ff30'],[.13,'#56bafba6'],[.24,'#77bdffb8'],[.42,'#8983ff8a'],[.66,'#a075f542'],[1,'#ef7aff00']]),
   strand([[0,'#31ffcc00'],[.09,'#00e8b066'],[.18,'#1ee8ffc1'],[.39,'#47eafca8'],[.64,'#8868ed45'],[1,'#b852ed00']])
 ];
+const amethyst=strand([[0,'#8459ff00'],[.03,'#967cff63'],[.1,'#ac83ffeb'],[.19,'#f067fcac'],[.33,'#965fff6b'],[.65,'#6d5cff33'],[1,'#3640d900']]);
 function soundscape(){
   noise(360,.087,.087,.66);
   for(const [i,hz] of [146.83,220.03,293.66,329.63,440.01].entries()){
@@ -184,6 +190,9 @@ function curtain(t,phase,surge) {
   const reach=front?1:.67;
   const shade=phase===0?silk[0]:silk[phase];
   const width=4.6*1830/count;
+  const center=(left+right)*.5;
+  const spread=max(640,right-left);
+  const fan=.76*min(1,spread/1260), shift=.34*sin(t*.37+phase);
   for(let j=0;j<count;j++){
     const u=(j/count-.5)*1.43+.5;
     const arc=sin(u*5.8+offset),swirl=cos(u*8.6-offset*.57);
@@ -193,14 +202,51 @@ function curtain(t,phase,surge) {
     const x=(u+.011*fold+.003*ripple+.002*sin(63*u+t*.21))*X;
     if(x<left-158 || x>right+158)continue;
     const y0=front?468:phase===1?363:613;
-    const y=y0+reach*(152*arc+73*swirl+44*fold+9*ripple)+16*sin(23*u+t*.93);
+    const rest=y0+reach*(152*arc+73*swirl+44*fold+9*ripple)+16*sin(23*u+t*.93);
+    // Pull each curtain away from the radiant, lifting the edges above the peaks.
+    const v=(x-center)/spread;
+    const wave=openness?sin(14*v+phase+t*.27+swirl):0;
+    let y=rest;
+    if(openness){
+      const bow=cos(5.8*v+shift);
+      const unfurled=(front?487:phase===1?290:570)+104*bow+61*wave+36*fold+14*ripple;
+      y+=openness*(unfurled-rest);
+    }
     const intensity=.84+.18*sin(51*u+t*.5)+.12*sin(148*u+t*1.2)+.17*sin(305*u-t)+.14*sin(775*u-t+1.9*sin(150*u+t*.3));
-    const length=(front?531:449)+82*swirl+50*fold+26*sin(157*u+t*.61)+73*surge;
-    const fade=(front?.24:phase===1?.14:.123)*(.68+.27*fold+.24*swirl);
+    const length=(front?531:449)+82*swirl+50*fold+26*sin(157*u+t*.61)+73*surge+openness*(160+48*wave);
+    const fade=(front?.24:phase===1?.14:.123)*(.68+.27*fold+.24*swirl+.085*openness);
     const fadeEdge=smooth((y-32)/200)*(.63+.37*smooth((X+20-x)/322)*smooth((x+30)/350))*smooth((912-y-0.49*abs(x-830))/150);
-    c.globalAlpha=clamp(intensity*fade*(.96+.21*surge)*fadeEdge);
-    c.setTransform(veil.width/X,0,(x-900)*.000112*veil.width/X,veil.width/X,x*veil.width/X,y*veil.width/X);
+    const alpha=clamp(intensity*fade*(.96+.21*surge)*fadeEdge);
+    const tilt=(x-900)*.000112+openness*(fan*v+.045*wave);
+    c.globalAlpha=alpha*(phase===1?1-.7*openness:1);
+    c.setTransform(veil.width/X,0,tilt*veil.width/X,veil.width/X,x*veil.width/X,y*veil.width/X);
     c.drawImage(shade,-width*.5,-length,width,length);
+    if(phase===1 && openness>0){
+      c.globalAlpha=alpha*openness*1.35;
+      c.drawImage(amethyst,-width*.5,-length,width,length);
+    }
+  }
+}
+function meteorFan(t){
+  // An expanding radiant. Project the same stars to different points along
+  // their paths as the hand opens and closes, including between showers.
+  const span=right-left, h=min(630,bottom)-top;
+  const cx=(left+right)*.5,cy=top+h*.17;
+  const count=min(low?46:shower.length,Math.ceil(35+span*.032));
+  for(let i=0;i<count;i++){
+    const [a,b,c,d,e]=shower[i];
+    const amount=openness*(.32+.68*smooth((openness-.68*b)*3));
+    const u=fract(a+t*(.21+.25*c));
+    const k=.07+.94*u*u;
+    const angle=(i*.618034%1-.5)/.3;
+    const dx=sin(angle)*span*.64,dy=cos(angle)*h*.87;
+    const x=cx+(d-.5)*span*.14+dx*k*amount;
+    const y=cy+(e-.5)*h*.21+dy*k*amount;
+    if(x<left-12||x>right+12)continue;
+    const brightness=amount*smooth(u*3)*smooth((1-u)*5)*(.42+.58*d);
+    const stretch=amount*k*(.38+.66*b);
+    if(brightness<.015)continue;
+    trail(x,y,dx*stretch,dy*stretch,brightness);
   }
 }
 function trail(x,y,vx,vy,a){
@@ -234,7 +280,7 @@ function paint(t,age){
   for(let i=0;i<144;i+=2){
     const row=(588-i*2.7+4*sin(i*1.8+t*1.5))/752*veil.height;
     const dx=2*sin(i*.54+t)+14*cos(i*.23-t*.63)*i/144;
-    g.globalAlpha=(.42+.102*cos(i*3.2+t))*(1-i/173);
+    g.globalAlpha=(.42+.102*cos(i*3.2+t)+.19*openness)*(1-i/173);
     g.drawImage(veil,0,row,veil.width,4.5,dx,797+i,X,2.3);
   }
   for(const [x,y,d,q] of stars) {
@@ -245,6 +291,7 @@ function paint(t,age){
       glow(halo,x,y,28*d,28*d,a*.37);
     }
   }
+  if(openness>0)meteorFan(t);
   // Scheduled shooting stars, and a fan of short, independently timed trails on tap.
   const cycle=t%12.6;
   if(cycle<2)trail((left+right)*.5+480-490*cycle,55+188*cycle,-490,188,sin(cycle*PI*.5));
@@ -385,6 +432,85 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 */
 @font-face{font-family:"Park Sans";font-weight:500;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}</style>
 <script>
+// Shared by the player and the offline file. No camera or network access here.
+(() => {
+  let value = 0, target = 0, frame = 0, last = 0;
+  const fingers = new Map();
+  let pinch = false, before = 0, cancelling = false;
+  const distance = () => {
+    const [a, b] = fingers.values();
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  const emit = (type, detail) => window.dispatchEvent(new CustomEvent('scene:' + type, { detail }));
+  function move(t) {
+    const dt = Math.min(70, t - last);
+    last = t;
+    value += (target - value) * (1 - Math.exp(-dt / 105));
+    if (Math.abs(value - target) < 0.002) value = target;
+    frame = value === target ? 0 : requestAnimationFrame(move);
+    emit('openness', value);
+  }
+  function set(n, manual) {
+    if (!Number.isFinite(n)) return;
+    target = Math.max(0, Math.min(1, n));
+    if (manual) emit('manual', target);
+    if (!frame) {
+      last = performance.now() - 16;
+      frame = requestAnimationFrame(move);
+    }
+  }
+  window.addEventListener('scene:set-openness', e => set(e.detail, false));
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest?.('button,a,input')) return;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      set(target + (e.key === 'ArrowUp' ? .1 : -.1), true);
+    }
+  });
+  function touch(e) {
+    if (e.pointerType !== 'touch' || cancelling) return;
+    if (e.type === 'pointerdown') {
+      if (e.target.closest?.('button,a,input') || e.target.shadowRoot) return;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, node: e.target });
+      if (fingers.size === 2) {
+        pinch = true;
+        before = distance();
+        // Retire the first finger's tap or drag once it becomes a pinch.
+        const [id, finger] = fingers.entries().next().value;
+        cancelling = true;
+        finger.node.dispatchEvent(new PointerEvent('pointercancel', {
+          bubbles: true, pointerId: id, pointerType: 'touch', isPrimary: true
+        }));
+        cancelling = false;
+      }
+    }
+    const f = fingers.get(e.pointerId);
+    if (!f) return;
+    if (e.type === 'pointermove') {
+      f.x = e.clientX;
+      f.y = e.clientY;
+      if (pinch && fingers.size === 2) {
+        const now = distance();
+        const travel = Math.max(86, Math.min(220, .31 * Math.min(innerWidth, innerHeight)));
+        set(target + (now - before) / travel, true);
+        before = now;
+      }
+    }
+    if (pinch) {
+      if (e.cancelable) e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+    if (e.type === 'pointerup' || e.type === 'pointercancel') {
+      fingers.delete(e.pointerId);
+      if (fingers.size === 2) before = distance();
+      if (!fingers.size) pinch = false;
+    }
+  }
+  for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
+    window.addEventListener(type, touch, { capture: true, passive: false });
+  }
+  window.addEventListener('blur', () => { fingers.clear(); pinch = false; });
+})();
 if(window.self===window.top){
   (() => {
     const controls=document.createElement('div');

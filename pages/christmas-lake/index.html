@@ -162,7 +162,87 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </main>
     <script>
       'use strict';
-      // One scene unit is .001 of the display height. +z points towards the viewer.
+      // Shared by the player and the offline file. No camera or network access here.
+(() => {
+  let value = 0, target = 0, frame = 0, last = 0;
+  const fingers = new Map();
+  let pinch = false, before = 0, cancelling = false;
+  const distance = () => {
+    const [a, b] = fingers.values();
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  const emit = (type, detail) => window.dispatchEvent(new CustomEvent('scene:' + type, { detail }));
+  function move(t) {
+    const dt = Math.min(70, t - last);
+    last = t;
+    value += (target - value) * (1 - Math.exp(-dt / 105));
+    if (Math.abs(value - target) < 0.002) value = target;
+    frame = value === target ? 0 : requestAnimationFrame(move);
+    emit('openness', value);
+  }
+  function set(n, manual) {
+    if (!Number.isFinite(n)) return;
+    target = Math.max(0, Math.min(1, n));
+    if (manual) emit('manual', target);
+    if (!frame) {
+      last = performance.now() - 16;
+      frame = requestAnimationFrame(move);
+    }
+  }
+  window.addEventListener('scene:set-openness', e => set(e.detail, false));
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest?.('button,a,input')) return;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      set(target + (e.key === 'ArrowUp' ? .1 : -.1), true);
+    }
+  });
+  function touch(e) {
+    if (e.pointerType !== 'touch' || cancelling) return;
+    if (e.type === 'pointerdown') {
+      if (e.target.closest?.('button,a,input') || e.target.shadowRoot) return;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, node: e.target });
+      if (fingers.size === 2) {
+        pinch = true;
+        before = distance();
+        // Retire the first finger's tap or drag once it becomes a pinch.
+        const [id, finger] = fingers.entries().next().value;
+        cancelling = true;
+        finger.node.dispatchEvent(new PointerEvent('pointercancel', {
+          bubbles: true, pointerId: id, pointerType: 'touch', isPrimary: true
+        }));
+        cancelling = false;
+      }
+    }
+    const f = fingers.get(e.pointerId);
+    if (!f) return;
+    if (e.type === 'pointermove') {
+      f.x = e.clientX;
+      f.y = e.clientY;
+      if (pinch && fingers.size === 2) {
+        const now = distance();
+        const travel = Math.max(86, Math.min(220, .31 * Math.min(innerWidth, innerHeight)));
+        set(target + (now - before) / travel, true);
+        before = now;
+      }
+    }
+    if (pinch) {
+      if (e.cancelable) e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+    if (e.type === 'pointerup' || e.type === 'pointercancel') {
+      fingers.delete(e.pointerId);
+      if (fingers.size === 2) before = distance();
+      if (!fingers.size) pinch = false;
+    }
+  }
+  for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
+    window.addEventListener(type, touch, { capture: true, passive: false });
+  }
+  window.addEventListener('blur', () => { fingers.clear(); pinch = false; });
+})();
+
+// One scene unit is .001 of the display height. +z points towards the viewer.
 const TAU = 2 * Math.PI;
 function randomStream(state) {
   return () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296;
@@ -405,7 +485,7 @@ function createRenderer(canvas) {
   const common = `
     precision highp float;
     attribute vec3 point;
-    uniform float angle, time, scale, surge;
+    uniform float angle, time, scale, surge, spread;
     vec3 turn(vec3 p,float a) {
       float c=cos(a),s=sin(a);
       return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);
@@ -417,6 +497,21 @@ function createRenderer(canvas) {
       float d=(y-surge)/110.;
       return exp(-d*d);
     }
+    // Each bulb, halo and glint keeps its own seed on the round trip.
+    // Tilt the spiral disk in depth and roll its horizon towards the moon.
+    vec3 orbitPoint(float seed) {
+      float u=fract(seed*7.23), v=fract(seed*13.633);
+      float r=.063+.937*pow(u,.94);
+      float arm=floor(3.*fract(seed*31.778)) * 2.094395;
+      float fuzz=(fract(seed*103.135)-.5);
+      float phi=arm-5.5*log(1.+1.84*r)+.164*time+.41*angle
+        +(.33+.41*(1.-r))*fuzz + 1.5*pow(v,5.);
+      float x=445.*r*cos(phi);
+      float z=445.*r*sin(phi);
+      float h=78.*(fract(seed*59.69)-.5)*(.28+1.1*v);
+      float y=.55*z+h;
+      return vec3(.93*x+.36*y,455.-.36*x+.93*y-.084*z,.8*z-h);
+    }
   `;
   const leavesVS =
     common +
@@ -425,6 +520,12 @@ function createRenderer(canvas) {
     varying vec3 color;
     void main() {
       vec3 p=turn(point,angle);
+      if(spread>0.){
+        // Let each spray of evergreen corkscrew loose before dissolving.
+        p=turn(p,spread*(3.5-.0055*p.y));
+        p.xz*=1.+.67*spread;
+        p.y+=spread*(455.-p.y)*.72;
+      }
       gl_Position=project(p);
       color=tint*(.86+.34*smoothstep(-20.,210.,p.z));
       color+=tint.g*vec3(.95,.5,.09)*flash(p.y);
@@ -434,20 +535,27 @@ function createRenderer(canvas) {
     common +
     `
     attribute vec3 prop;
+    uniform float stretch;
     varying vec3 material;
     void main(){
       vec3 p=turn(point,angle);
+      if(spread>0.){
+        float q=smoothstep(.0,.95,spread);
+        p=mix(turn(p,2.*q*(1.-q)),orbitPoint(prop.y*60.),q);
+      }
       p.z+=p.z>0.?13.:0.;
       gl_Position=project(p);
-      gl_PointSize=prop.x*scale*1.25;
+      gl_PointSize=prop.x*scale*1.25*mix(1.,.68+p.z*.0012,spread)/min(1.,stretch);
       material=vec3(prop.y,prop.z,flash(p.y));
     }
   `;
   const baubleFS = `
     precision mediump float;
+    uniform highp float stretch;
     varying vec3 material;
     void main(){
       vec2 uv=(gl_PointCoord*2.-1.)*1.25;
+      uv*=vec2(stretch,1.)/min(1.,stretch);
       float r=length(uv);
       if(r>1.){
         if(abs(uv.x)<.27 && uv.y<-.85 && uv.y>-1.24) {
@@ -511,13 +619,38 @@ function createRenderer(canvas) {
         energy=.45+.4*sin(time*1.35+seed);
       }
       p=turn(p,a);
+      vec3 hue=tint.rgb;
+      if(spread>0. && (kind<5.5 || kind>8.5)){
+        float q=smoothstep(.17*fract(seed*19.83),.79+.21*fract(seed*3.76),spread);
+        vec3 dest=orbitPoint(seed);
+        float arc=q*(1.-q);
+        p=mix(turn(p,arc*3.6),dest,q);
+        p.xz+=arc*.96*dest.xz;
+        p.y+=arc*.96*(dest.y-455.);
+        p.y-=arc*(72.+138.*fract(seed*1.53));
+        float depth=clamp(.55+p.z*.0014,0.,1.);
+        float r=fract(seed*7.23);
+        // Gold core, pearl dust and cool blue filaments at the rim.
+        vec3 stars=mix(vec3(1.,.52,.14),vec3(.12,.61,1.),
+                       smoothstep(.26,.94,r+.38*sin(6.3*fract(seed*31.778))));
+        if(fract(seed*53.)>.72) stars=vec3(.96,.94,1.);
+        hue=mix(hue,stars,q);
+        size*=mix(1.,.62+.71*depth,q);
+        energy=mix(energy,.36+depth*.43,q);
+        energy*=1.-.59*sin(3.14159*sqrt(q));
+        energy*=mix(1.,.32+.68*smoothstep(.04,.59,r),q);
+        if(mode>.5 && mode<1.5) energy*=1.-.46*smoothstep(.03,.24,spread);
+        visibility=mix(visibility,1.,q);
+      }else if(kind>5.5 && kind<8.5){
+        visibility*=1.-.68*spread;
+      }
       float twinkle=.5+.5*sin(seed+time*(1.35+fract(seed)*2.3));
       energy*=(.44+.64*twinkle+.29*pow(twinkle,12.))*(1.+.53*flash(p.y));
       if(mode>1.5) energy*=pow(twinkle,12.);
       gl_Position=project(p);
       gl_PointSize=max(size*scale,1.);
       float fade=min(1.,size*scale);
-      light=vec4(tint.rgb*tint.a*visibility*energy*fade,mode);
+      light=vec4(hue*tint.a*visibility*energy*fade,mode);
     }
   `;
   const particleFS = `
@@ -610,7 +743,11 @@ function createRenderer(canvas) {
   const needles = program(
     leavesVS,
     `precision mediump float; varying vec3 color;
-    void main(){gl_FragColor=vec4(color,1.);}`
+    uniform highp float spread;
+    void main(){
+      float opacity=1.-smoothstep(.015,.46,spread);
+      gl_FragColor=vec4(color*opacity,opacity);
+    }`
   );
   const strings = shape(needles, fir.threads, { point: 3, tint: 3 }, gl.LINES);
   const foliage = shape(needles, fir.foliage, { point: 3, tint: 3 }, gl.TRIANGLES);
@@ -647,9 +784,13 @@ function createRenderer(canvas) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, target);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
-    foliage(state);
-    strings(state);
+    if(state.spread<.46){
+      foliage(state);
+      if(state.spread<.12) strings(state);
+    }
     toys(state);
+    // The lights on the far side emerge as the boughs dissolve.
+    if(state.spread>.38) gl.disable(gl.DEPTH_TEST);
     gl.depthMask(false);
     gl.enable(gl.BLEND);
     sparks(state);
@@ -894,10 +1035,10 @@ function createWeather(canvas) {
     ctx.arc(x, y, r, 0, TAU);
     ctx.fill();
   }
-  function crown(t, burst) {
+  function crown(t, burst, starY, spread) {
     const strength = Math.exp(-Math.pow(2.8 * burst, 2));
     const wave = 0.91 + 0.09 * Math.sin(t * 2.1) + strength * 0.44;
-    const y = 104;
+    const y = starY;
     stamp(glow, 0, y, 376 * wave, 0.69);
     stamp(glow, 0, y, 151 * wave, 0.95);
     stamp(fog, 0, y, 7 * wave, 0.48, 410 * wave);
@@ -911,7 +1052,7 @@ function createWeather(canvas) {
     }
     ctx.restore();
     ctx.globalCompositeOperation = 'source-over';
-    stamp(topper, 0, y, 93 + strength * 6, 1);
+    stamp(topper, 0, y, 93 + strength * 6 - 28 * spread, 1);
     ctx.globalCompositeOperation = 'lighter';
     stamp(fog, 0, y, 37 * wave, 0.85);
     stamp(flare, 0, y, 50 * wave, 0.55);
@@ -1003,7 +1144,7 @@ function createWeather(canvas) {
     function path(u) {
       const k = ease(clamp(u)),
         lift = 4 * k * (1 - k);
-      return [(1 - k) * x0 + lift * bend, mix(y0, 104, k) - Math.min(154, y0 * 0.32) * lift];
+      return [(1 - k) * x0 + lift * bend, mix(y0, state.starY, k) - Math.min(154, y0 * 0.32) * lift];
     }
     for (const [a, b, c, d] of trail) {
       const u = progress - a * 0.36;
@@ -1068,6 +1209,48 @@ function createWeather(canvas) {
     }
     ctx.restore();
   }
+  // Use the same family of logarithmic spirals for the 2D fallback and the
+  // dust moving in front of the WebGL canvas. Nothing is emitted per frame.
+  const blue = halo('#408cff'),
+    rose = halo('#fa5b47');
+  let dust;
+  function constellation(state, quality, flat) {
+    const { time: t, spread, stretch, angle } = state;
+    if (!dust) dust = samples(5200);
+    const amount = flat ? (quality ? 5200 : 3050) : (quality ? 760 : 420);
+    ctx.save();
+    ctx.translate(0, state.starY);
+    ctx.scale(stretch, 1);
+    ctx.rotate(-0.37);
+    stamp(blue, -174, 42, 264, .22 * spread, 794);
+    stamp(rose, 75, 0, 194, .19 * spread, 643);
+    stamp(glow, 0, 0, 170, .52 * spread, 790);
+    stamp(fog, 0, 0, 68, .39 * spread, 492);
+    ctx.restore();
+    for (let i = 0; i < amount; i++) {
+      const [a,b,c,d,e] = dust[i];
+      const outer = i < 370;
+      const u = outer ? .65 + .87 * a : .063 + .937 * a ** .94;
+      const phi = (i % 3) * TAU / 3 - 5.5 * Math.log(1 + 1.84 * u)
+        + .164 * t + .41 * angle + (b - .5) * (.33 + .41 * (1 - u)) + 1.5 * c ** 5;
+      const x = 445 * u * Math.cos(phi), z = 445 * u * Math.sin(phi);
+      const y = .55 * z + (c - .5) * (outer ? 252 : 78);
+      const q = ease(clamp((spread - .12 * b) / (.82 + .06 * d)));
+      const px = stretch * mix(460 * (e - .5) * b, .93 * x + .36 * y, q);
+      const py = mix(119 + 693 * b, 455 - .36 * x + .93 * y, q) - q * (1 - q) * 137;
+      const fade = clamp((819 - py) / 84) * clamp(py / 72);
+      const light = spread * fade * (.72 + .28 * Math.sin(2 * t + d * 38)) * (.58 + .001 * z);
+      const size = .77 + 2.55 * d ** 5;
+      const cool = u > .42 + .46 * e;
+      point(px, py, size, cool ? cyan : e > .4 ? gold : ivory, light);
+      if (d > .72) stamp(cool ? blue : glow, px, py, 11 * size, light * .89);
+      if (d > .933) stamp(flare, px, py, 8 * size, light);
+      if (flat && d > .85) {
+        const ripple = 15 * Math.cos(52 * e + 2 * t);
+        stamp(cool ? blue : glow, px + ripple, 846 + 155 * e, 5, light * .68, 41);
+      }
+    }
+  }
   function draw(state, layout, quality, flat) {
     const { time: t, burst } = state;
     const { w, h, stage, moonX, moonY, teamW } = layout;
@@ -1093,12 +1276,14 @@ function createWeather(canvas) {
     ctx.save();
     ctx.translate(span * 0.5, 1000 * (1 - stage / h));
     ctx.scale(stage / h, stage / h);
-    if (flat) {
+    if (state.spread > 0) constellation(state, quality, flat);
+    if (flat && state.spread < .73) {
+      const visible = 1 - ease(state.spread / .73);
       for (const [a, b, c, d] of lights) {
         const x = b * (a - 0.5) * 494,
           y = 146 + 661 * b;
         const strength = clamp((Math.sin(t * (0.9 + d) + c * 36) - 0.32) * 1.4);
-        stamp(flare, x, y, 12 + d * 29, strength * 0.94);
+        stamp(flare, x, y, 12 + d * 29, visible * strength * 0.94);
       }
       // Glints travel along the photographed spiral even on a 2D-only device.
       for (let j = 0; j < 120; j++) {
@@ -1113,7 +1298,7 @@ function createWeather(canvas) {
           x,
           y,
           9 + 17 * lights[j][0],
-          (0.41 + 0.36 * Math.cos(3 * t + 2 * j)) * (1 - a ** 12)
+          visible * (0.41 + 0.36 * Math.cos(3 * t + 2 * j)) * (1 - a ** 12)
         );
       }
       const a = clamp(state.wave);
@@ -1122,8 +1307,8 @@ function createWeather(canvas) {
         const r = 7 + a * (317 + 15 * Math.sin(a * 13));
         const x = Math.sin(theta) * r;
         const y = 118 + 707 * a + 0.189 * r * Math.cos(theta) + 0.045 * x + 10 * Math.sin(17 * a);
-        stamp(glow, x, y, 81, 0.76);
-        stamp(flare, x, y, 71, 1);
+        stamp(glow, x, y, 81, 0.76 * visible);
+        stamp(flare, x, y, 71, visible);
       }
     }
     if (state.show) {
@@ -1139,7 +1324,7 @@ function createWeather(canvas) {
       }
     }
     comet(state, span, stage / h);
-    crown(t, burst);
+    crown(t, burst, state.starY, state.spread);
     ctx.restore();
     falling(t, span, quality);
     ctx.globalAlpha = 1;
@@ -1367,6 +1552,21 @@ let drag = null,
   lastMagic = -50,
   hiddenAt = 0;
 let touch = { x: 0.5, y: 0.8 };
+// A single reversible coordinate drives both the 3D scene and its Canvas fallback.
+let openness = 0, spread = 0;
+window.addEventListener('scene:openness', ({ detail }) => {
+  if (!Number.isFinite(detail) || openness === clamp(detail)) return;
+  openness = clamp(detail);
+  spread = ease(openness);
+  reserve.style.opacity = 1 - ease(clamp(spread / 0.73));
+  element('lettering').style.opacity = 1 - ease(clamp(spread * 2));
+  if (layout) updateSpread();
+});
+function updateSpread() {
+  const { stage, w } = layout;
+  layout.stretch = mix(1, Math.min(1.36, w / stage * 0.94), spread);
+  fir.style.width = stage * layout.stretch + 'px';
+}
 function flatView() {
   model = null;
   reserve.hidden = false;
@@ -1447,7 +1647,8 @@ function resize() {
   const detail = Math.min(ratio, (high ? 1280 : 790) / h);
   weather.width = Math.round(w * detail);
   weather.height = Math.round(h * detail);
-  fir.style.width = reserve.style.width = fir.style.height = reserve.style.height = stage + 'px';
+  reserve.style.width = fir.style.height = reserve.style.height = stage + 'px';
+  updateSpread();
   if (model) {
     try {
       model.resize(Math.max(512, Math.round(Math.min(stage * 1.35 * ratio, high ? 1440 : 890))));
@@ -1472,6 +1673,9 @@ function renderFrame(t) {
     burst,
     manual,
     touch,
+    spread,
+    stretch: layout.stretch,
+    starY: mix(104, 455, spread),
     show: manual < 8 || Math.floor((t + 2.25) / 23) % 3 === 1,
     surge: wave > 1.25 || wave < -0.22 ? -1000 : wave * 700 + 120,
   };

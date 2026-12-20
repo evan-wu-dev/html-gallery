@@ -8,19 +8,22 @@
 
 ## 怎样使用
 
+从[雨夜霓虹](https://html.gameapi.cloud/#neon-rain)开始试试。张开手掌，街道中央的雨滴向外散开，露出整座城市。缓缓收拢，回到车窗前。每个场景都可以停在半开的位置。
+
 | 想做什么 | 方法 |
 | --- | --- |
 | 选场景 | 点击场景封面。滑动顶部大图可预览精选，点击爱心收藏到当前浏览器。 |
 | 互动 | 轻点画面。试试在车窗上写字、唤起一群飞鸟，或在湖畔放烟花。 |
-| 切换 | 播放时沿画面上沿或下沿横滑，或双指横滑。也可以点击上一个、下一个按钮。 |
-| 语音 | 点「语音」再点「开始说话」，说出场景名、「下一个」、「返回场景馆」或画面中的动作。每次听一句。 |
-| 隔空挥手 | 在「手势」面板主动开启。面向前置摄像头，向左挥手看下一个，向右挥手看上一个。 |
+| 张开与收拢 | 在「手势」中点「看演示」或「开启手势识别」。让镜头看到完整的一只手，张开五指，再慢慢握拳。手移出画面时保留当前进度。 |
+| 免摄像头体验 | 在屏幕上双指张合，拖动底部滑杆，或按 ↑ 和 ↓。点滑杆两侧的文字可直接到达两端。 |
+| 切换场景 | 播放时用单指沿画面上沿或下沿横滑。也可以点击上一个、下一个按钮。 |
+| 语音 | 点「语音」再点「开始说话」，说出场景名、「张开」「收拢」「下一个」「返回场景馆」或画面中的动作。每次听一句。 |
 | 画面和声音 | 按钮会自动隐藏，轻点可唤回。默认静音。键盘可用左右键、空格、M 和 F。 |
 | 分享和下载 | 在首页或播放器点分享图标，复制地址或下载单个 HTML。 |
 
-请在驻车时使用。全屏、语音及摄像头能否使用取决于浏览器和设备。语音和隔空挥手默认关闭。浏览器的语音识别服务可能需要联网并处理音频。隔空挥手在本机检测画面中的横向运动，其他移动也可能触发。本站不保存录音或视频，也不上传摄像头画面。切到后台或退出播放会关闭摄像头。
+请在驻车时使用。语音、摄像头默认关闭。浏览器的语音识别服务可能联网处理音频。摄像头手势需要 HTTPS、可用摄像头和 WebAssembly SIMD，首次开启按需加载约 9 MB [本地识别资源](assets/hands/README.md)。手势在设备上识别，本站不保存录音或视频，不上传摄像头画面。点画面中的手势状态、切到后台或退出播放即可关闭摄像头。
 
-每个作品的 HTML 都内嵌素材、脚本和声音，下载后可独立离线打开。语音、挥手、收藏和跨场景切换由在线场景馆提供。
+每个作品的 HTML 都内嵌素材、脚本和声音，下载后可离线使用双指张合和方向键。摄像头手势、滑杆、语音、收藏和跨场景切换由在线场景馆提供。
 
 ## 作品目录
 
@@ -32,7 +35,7 @@
 
 [![平安夜礼物预览](pages/holy-night/preview.jpg)](https://html.gameapi.cloud/#holy-night)
 
-[打开作品](https://html.gameapi.cloud/#holy-night) · [使用说明](pages/holy-night/README.md) · [查看 HTML](pages/holy-night/index.html) · 505 KB
+[打开作品](https://html.gameapi.cloud/#holy-night) · [使用说明](pages/holy-night/README.md) · [查看 HTML](pages/holy-night/index.html) · 510 KB
 
 ### 008 · [海上日出](https://html.gameapi.cloud/#sunrise)
 
@@ -40,15 +43,15 @@
 
 [![海上日出预览](pages/sunrise/preview.jpg)](https://html.gameapi.cloud/#sunrise)
 
-[打开作品](https://html.gameapi.cloud/#sunrise) · [使用说明](pages/sunrise/README.md) · [查看 HTML](pages/sunrise/index.html) · 477 KB
+[打开作品](https://html.gameapi.cloud/#sunrise) · [使用说明](pages/sunrise/README.md) · [查看 HTML](pages/sunrise/index.html) · 481 KB
 
 ### 007 · [雨夜霓虹](https://html.gameapi.cloud/#neon-rain)
 
-城市的霓虹倒映在车窗的雨滴里。
+张开手掌俯瞰霓虹之城，收拢回到雨夜街头。
 
 [![雨夜霓虹预览](pages/neon-rain/preview.jpg)](https://html.gameapi.cloud/#neon-rain)
 
-[打开作品](https://html.gameapi.cloud/#neon-rain) · [使用说明](pages/neon-rain/README.md) · [查看 HTML](pages/neon-rain/index.html) · 570 KB
+[打开作品](https://html.gameapi.cloud/#neon-rain) · [使用说明](pages/neon-rain/README.md) · [查看 HTML](pages/neon-rain/index.html) · 1.07 MB
 
 ### 006 · [新春舞狮](https://html.gameapi.cloud/#lion-dance)
 
@@ -64,7 +67,7 @@
 
 [![深海鲸梦预览](pages/ocean/preview.jpg)](https://html.gameapi.cloud/#ocean)
 
-[打开作品](https://html.gameapi.cloud/#ocean) · [使用说明](pages/ocean/README.md) · [查看 HTML](pages/ocean/index.html) · 356 KB
+[打开作品](https://html.gameapi.cloud/#ocean) · [使用说明](pages/ocean/README.md) · [查看 HTML](pages/ocean/index.html) · 362 KB
 
 ### 004 · [雪夜壁炉](https://html.gameapi.cloud/#fireplace)
 
@@ -72,7 +75,7 @@
 
 [![雪夜壁炉预览](pages/fireplace/preview.jpg)](https://html.gameapi.cloud/#fireplace)
 
-[打开作品](https://html.gameapi.cloud/#fireplace) · [使用说明](pages/fireplace/README.md) · [查看 HTML](pages/fireplace/index.html) · 638 KB
+[打开作品](https://html.gameapi.cloud/#fireplace) · [使用说明](pages/fireplace/README.md) · [查看 HTML](pages/fireplace/index.html) · 642 KB
 
 ### 003 · [极光星河](https://html.gameapi.cloud/#aurora)
 
@@ -80,7 +83,7 @@
 
 [![极光星河预览](pages/aurora/preview.jpg)](https://html.gameapi.cloud/#aurora)
 
-[打开作品](https://html.gameapi.cloud/#aurora) · [使用说明](pages/aurora/README.md) · [查看 HTML](pages/aurora/index.html) · 604 KB
+[打开作品](https://html.gameapi.cloud/#aurora) · [使用说明](pages/aurora/README.md) · [查看 HTML](pages/aurora/index.html) · 609 KB
 
 ### 002 · [跨年倒计时](https://html.gameapi.cloud/#midnight)
 
@@ -88,7 +91,7 @@
 
 [![跨年倒计时预览](pages/midnight/preview.jpg)](https://html.gameapi.cloud/#midnight)
 
-[打开作品](https://html.gameapi.cloud/#midnight) · [使用说明](pages/midnight/README.md) · [查看 HTML](pages/midnight/index.html) · 365 KB
+[打开作品](https://html.gameapi.cloud/#midnight) · [使用说明](pages/midnight/README.md) · [查看 HTML](pages/midnight/index.html) · 369 KB
 
 ### 001 · [湖畔圣诞](https://html.gameapi.cloud/#christmas-lake)
 
@@ -96,7 +99,7 @@
 
 [![湖畔圣诞预览](pages/christmas-lake/preview.jpg)](https://html.gameapi.cloud/#christmas-lake)
 
-[打开作品](https://html.gameapi.cloud/#christmas-lake) · [使用说明](pages/christmas-lake/README.md) · [查看 HTML](pages/christmas-lake/index.html) · 1.20 MB
+[打开作品](https://html.gameapi.cloud/#christmas-lake) · [使用说明](pages/christmas-lake/README.md) · [查看 HTML](pages/christmas-lake/index.html) · 1.21 MB
 
 <!-- gallery:end -->
 

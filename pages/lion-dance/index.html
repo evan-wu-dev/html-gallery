@@ -108,6 +108,10 @@ function startScene(){
   });
   window.addEventListener('scene:action',()=>action(elapsed,.32+.36*rand(),.2+.14*rand()));
 }
+let openness=0;
+window.addEventListener('scene:openness',e=>{
+  if(Number.isFinite(e.detail))openness=unit(e.detail);
+});
 
 // Synthesize only while the gallery's sound switch is enabled.
 let audio,bus,noise,audible=false;
@@ -297,6 +301,63 @@ const lantern=paint(160,c=>{
   c.strokeStyle='#ffe5b1';c.lineWidth=5;
   c.beginPath();c.ellipse(0,47,36,7,0,0,TAU);c.stroke();
 });
+const blossom=paint(96,c=>{
+  const hue=c.createLinearGradient(0,-43,0,39);
+  hue.addColorStop(0,'#fff8c3');hue.addColorStop(.41,'#ffcf54');hue.addColorStop(1,'#f07b0d');
+  c.fillStyle=hue;c.strokeStyle='#ffec95';c.lineWidth=1.4;
+  for(let i=0;i<5;i++){
+    c.beginPath();c.moveTo(0,0);
+    c.bezierCurveTo(-28,-23,-14,-49,0,-40);
+    c.bezierCurveTo(14,-49,28,-23,0,0);c.fill();c.stroke();
+    c.rotate(TAU/5);
+  }
+  c.fillStyle='#ff8826';c.beginPath();c.arc(0,0,11,0,TAU);c.fill();
+  c.fillStyle='#fffed8';c.beginPath();c.arc(0,0,5,0,TAU);c.fill();
+});
+function release(t){
+  // The near lanterns lift from the square. The smaller ones spread over the roofs.
+  const span=min(w,2020), depth=min(1,w/1090);
+  const count=Math.floor(19+depth*33);
+  for(let i=0;i<count;i++){
+    const [a,b,c,d,e]=motes[i+149];
+    const lift=openness*(.72+.28*unit(openness*2-d));
+    const phase=TAU*e+t*(.53+.42*c);
+    const x=w/2+(a-.5)*span*(.21+.84*lift)+lift*27*sin(phase);
+    const y=588-91*d-lift*(188+291*b)+19*cos(phase);
+    const size=(22+61*c*c)*(.48+.52*lift)*(.57+.43*depth);
+    const light=unit((lift-.02)*2.4)*(.65+.31*d);
+    ctx.save();ctx.translate(x,y);ctx.rotate(.16*sin(phase)+.2*(a-.5)*lift);
+    draw(halo('#ff802b'),0,0,size*3.1,light*(.56+.15*sin(phase*4)));
+    ctx.globalCompositeOperation='source-over';draw(lantern,0,0,size,light);
+    ctx.restore();
+  }
+}
+function goldRain(t,age,center,scale){
+  // Each bloom keeps its own orbit around the silk ball on the return journey.
+  const [bx,by]=target(t,age);
+  const originX=center+scale*bx,originY=800+scale*by;
+  const count=Math.floor((slow>17?91:150)*min(1,.34+.68*scale));
+  for(let i=0;i<count;i++){
+    const [a,b,c,d,e]=motes[i+37];
+    const phase=TAU*a+t*(.58+.54*b), spin=t*(.73+1.61*d)+c*TAU;
+    const reach=openness*(.68+.32*unit(openness*1.8-c));
+    const dx=(.04+.92*d)*w-originX;
+    const u=reach*(.92+.08*cos(phase));
+    const x=originX+dx*u+sin(phase)*min(67,.07*w);
+    const y=lerp(originY,52+516*b,u)-205*sin(Math.PI*u)*c+59*cos(phase);
+    const alpha=unit(reach*3)*(.55+.36*d);
+    const size=(5+24*e**3)*(.54+.44*scale);
+    ctx.save();ctx.translate(x,y);ctx.rotate(spin);
+    ctx.globalCompositeOperation='lighter';
+    draw(halo('#ffad36'),0,0,size*3.3,alpha*.58);
+    if(i%3)draw(shine,0,0,size*1.74,alpha);
+    else{
+      ctx.globalCompositeOperation='source-over';
+      draw(blossom,0,0,size*1.39,alpha,size*(.34+abs(cos(spin))));
+    }
+    ctx.restore();
+  }
+}
 function lanterns(t){
   for(let j=0;j<31;j++){
     const [a,b,c,d,e]=motes[j];
@@ -354,7 +415,11 @@ function jump(age){
 function target(t,age){
   const x=-411+32*cos(2.6*t)-30*sin(age*4)*jump(age);
   const y=-303+53*sin(2.6*t)-210*jump(age+.12)+82*bell((age-.123)*9);
-  return [x,y];
+  if(!openness)return [x,y];
+  const scale=min(1.05,w/973);
+  const inset=1-unit(scale);
+  const high=(164+86*inset+29*sin(t*2.6)-62*jump(age+.12)-800)/scale;
+  return [x+(-34+238*inset)*openness,lerp(y,high,openness)];
 }
 function pearl(t,age){
   const [x,y]=target(t,age);
@@ -364,26 +429,28 @@ function pearl(t,age){
     for(let i=0;i<=54;i++){
       const u=i/54, dt=u*.27;
       const [px,py]=target(t-dt,age-dt);
-      const xx=px-u*171+sin(7*u+t*4+side)*u*18;
-      const yy=py+side*u*70+sin(t*4-9*u)*29;
-      path.push([xx,yy,(12-u*7)*(1-.37*sin(u*9+t*4))]);
+      const xx=px-u*(171-139*openness)+sin(7*u+t*4+side)*u*(18+34*openness)+side*openness*u*45;
+      const yy=py+side*u*70+sin(t*4-9*u)*29+159*openness*u;
+      const half=(12-u*7)*(1-.37*sin(u*9+t*4));
+      const turn=openness*(1.18+.25*sin(t*4+side+7*u));
+      path.push([xx,yy,half*sin(turn),half*cos(turn)]);
     }
     const fabric=ctx.createLinearGradient(x-183,y,x,y);
     fabric.addColorStop(0,'#ba0711');fabric.addColorStop(.41,'#ff3214');
     fabric.addColorStop(.62,'#b3000b');fabric.addColorStop(.8,'#ff4503');fabric.addColorStop(1,'#a6000a');
-    ctx.beginPath();for(const [u,v,h] of path)ctx.lineTo(u,v-h);
-    for(const [u,v,h] of path.reverse())ctx.lineTo(u,v+h);
+    ctx.beginPath();for(const [u,v,a,b] of path)ctx.lineTo(u-a,v-b);
+    for(const [u,v,a,b] of path.reverse())ctx.lineTo(u+a,v+b);
     ctx.closePath();ctx.fillStyle=fabric;ctx.fill();
     ctx.strokeStyle='#ffbb44';ctx.lineWidth=1.8;ctx.stroke();
   }
   ctx.save();ctx.globalCompositeOperation='lighter';
-  draw(halo('#ff8e13'),x,y,221,.72);
+  draw(halo('#ff8e13'),x,y,221+139*openness,.72+.18*openness);
   for(let i=0;i<59;i++){
     const [a,b,c,d]=motes[i+14],phase=TAU*(a+t*.18),r=51+b*53;
     draw(shine,x+r*cos(phase),y+r*sin(phase),5+24*c,.46+.42*sin(t*4+61*d));
   }
   ctx.restore();ctx.save();ctx.translate(x,y);ctx.rotate(.35*sin(t*3.4)+2*jump(age));
-  draw(ball,0,0,99);ctx.restore();
+  draw(ball,0,0,99+25*openness);ctx.restore();
 }
 function shadow(x,y,width,height,alpha){
   ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.scale(width,height);
@@ -399,8 +466,8 @@ function lion(t,age){
   const rump=-10*rhythm+.78*dip-158*rear;
   const x=7*cos(t*2.1)-65*airborne;
   const headX=x-143+8*nod;
-  const headY=-319+shoulder+11*sin(t*4.2-.5)+16*nod;
-  const tilt=.09*cos(t*3)+.074*nod+.152*front-.22*arc-.0024*dip;
+  const headY=-319+shoulder+11*sin(t*4.2-.5)+16*nod-32*openness*(1-front);
+  const tilt=.09*cos(t*3)+.074*nod+.152*front-.22*arc-.0024*dip+.21*openness;
   const bodyX=x+98+7*rhythm;
   const bodyY=-212+.44*(shoulder+rump);
   const slope=Math.atan2(rump-shoulder,287);
@@ -457,6 +524,7 @@ function render(t){
   back();
   lanterns(t);
   fireworks(t);
+  if(openness>0)release(t);
   for(let j=0;j<150;j++){
     const [a,b,c,d]=motes[j+50];
     const y=mod(990*b+43*t*(.53+c),990)-45;
@@ -468,6 +536,7 @@ function render(t){
   ctx.globalCompositeOperation='source-over';
   ctx.save();
   const scale=min(1.05,w/973), center=w*.5+scale*54;
+  if(openness>0)goldRain(t,age,center,scale);
   ctx.translate(center,800);ctx.scale(scale,scale);
   if(atlas.naturalWidth)lion(t,age);
   ctx.restore();
@@ -575,6 +644,85 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 */
 @font-face{font-family:"Park Sans";font-weight:500;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}</style>
 <script>
+// Shared by the player and the offline file. No camera or network access here.
+(() => {
+  let value = 0, target = 0, frame = 0, last = 0;
+  const fingers = new Map();
+  let pinch = false, before = 0, cancelling = false;
+  const distance = () => {
+    const [a, b] = fingers.values();
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  const emit = (type, detail) => window.dispatchEvent(new CustomEvent('scene:' + type, { detail }));
+  function move(t) {
+    const dt = Math.min(70, t - last);
+    last = t;
+    value += (target - value) * (1 - Math.exp(-dt / 105));
+    if (Math.abs(value - target) < 0.002) value = target;
+    frame = value === target ? 0 : requestAnimationFrame(move);
+    emit('openness', value);
+  }
+  function set(n, manual) {
+    if (!Number.isFinite(n)) return;
+    target = Math.max(0, Math.min(1, n));
+    if (manual) emit('manual', target);
+    if (!frame) {
+      last = performance.now() - 16;
+      frame = requestAnimationFrame(move);
+    }
+  }
+  window.addEventListener('scene:set-openness', e => set(e.detail, false));
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest?.('button,a,input')) return;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      set(target + (e.key === 'ArrowUp' ? .1 : -.1), true);
+    }
+  });
+  function touch(e) {
+    if (e.pointerType !== 'touch' || cancelling) return;
+    if (e.type === 'pointerdown') {
+      if (e.target.closest?.('button,a,input') || e.target.shadowRoot) return;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, node: e.target });
+      if (fingers.size === 2) {
+        pinch = true;
+        before = distance();
+        // Retire the first finger's tap or drag once it becomes a pinch.
+        const [id, finger] = fingers.entries().next().value;
+        cancelling = true;
+        finger.node.dispatchEvent(new PointerEvent('pointercancel', {
+          bubbles: true, pointerId: id, pointerType: 'touch', isPrimary: true
+        }));
+        cancelling = false;
+      }
+    }
+    const f = fingers.get(e.pointerId);
+    if (!f) return;
+    if (e.type === 'pointermove') {
+      f.x = e.clientX;
+      f.y = e.clientY;
+      if (pinch && fingers.size === 2) {
+        const now = distance();
+        const travel = Math.max(86, Math.min(220, .31 * Math.min(innerWidth, innerHeight)));
+        set(target + (now - before) / travel, true);
+        before = now;
+      }
+    }
+    if (pinch) {
+      if (e.cancelable) e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+    if (e.type === 'pointerup' || e.type === 'pointercancel') {
+      fingers.delete(e.pointerId);
+      if (fingers.size === 2) before = distance();
+      if (!fingers.size) pinch = false;
+    }
+  }
+  for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
+    window.addEventListener(type, touch, { capture: true, passive: false });
+  }
+  window.addEventListener('blur', () => { fingers.clear(); pinch = false; });
+})();
 if(window.self===window.top){
   (() => {
     const controls=document.createElement('div');
