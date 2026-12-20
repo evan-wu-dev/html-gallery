@@ -390,6 +390,102 @@ if(photo.complete)visible();else photo.addEventListener('load',visible,{once:tru
 })();
 </script>
 <!-- standalone:start -->
+<style>/* NotoSansSC subset
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+@font-face{font-family:"Park Sans";font-weight:500;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}</style>
 <script>
 if(window.self===window.top){
   (() => {
@@ -398,8 +494,8 @@ if(window.self===window.top){
     document.body.append(controls);
     shadow.innerHTML=`<style>
     div{position:fixed;display:flex;gap:12px;right:4%;bottom:5%;transition:opacity .35s;z-index:60}
-    button,a{font:500 15px system-ui;color:white;cursor:pointer;display:grid;place-items:center;height:48px;min-width:48px;padding:0;border:1px solid #ffffff5c;border-radius:50px;background:#0912227d;backdrop-filter:blur(10px);text-decoration:none}
-    a{padding:0 16px}svg{width:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+    button,a{font:500 clamp(15px,1.24vw,21px)/1.4 "Park Sans","PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:white;cursor:pointer;display:grid;place-items:center;height:48px;min-width:48px;padding:0;border:1px solid #ffffff5c;border-radius:50px;background:#091222a6;backdrop-filter:blur(10px);text-decoration:none}
+    a{padding:0 18px;letter-spacing:.06em;text-shadow:0 1px 4px #020916}svg{width:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
     button[aria-pressed=true]{background:#22605dbb}.idle:not(:focus-within){opacity:0;pointer-events:none}
     </style><div><a href="../../index.html">场景馆</a><button id="speaker"></button><button id="wide"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/></svg></button></div>`;
     if(location.protocol==='file:'||!location.pathname.includes('/pages/'))shadow.querySelector('a').remove();

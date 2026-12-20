@@ -1,4 +1,5 @@
 <!-- standalone:start -->
+<style>/* fonts */</style>
 <script>
 if(window.self===window.top){
   (() => {
@@ -7,8 +8,8 @@ if(window.self===window.top){
     document.body.append(controls);
     shadow.innerHTML=`<style>
     div{position:fixed;display:flex;gap:12px;right:4%;bottom:5%;transition:opacity .35s;z-index:60}
-    button,a{font:500 15px system-ui;color:white;cursor:pointer;display:grid;place-items:center;height:48px;min-width:48px;padding:0;border:1px solid #ffffff5c;border-radius:50px;background:#0912227d;backdrop-filter:blur(10px);text-decoration:none}
-    a{padding:0 16px}svg{width:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+    button,a{font:500 clamp(15px,1.24vw,21px)/1.4 "Park Sans","PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:white;cursor:pointer;display:grid;place-items:center;height:48px;min-width:48px;padding:0;border:1px solid #ffffff5c;border-radius:50px;background:#091222a6;backdrop-filter:blur(10px);text-decoration:none}
+    a{padding:0 18px;letter-spacing:.06em;text-shadow:0 1px 4px #020916}svg{width:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
     button[aria-pressed=true]{background:#22605dbb}.idle:not(:focus-within){opacity:0;pointer-events:none}
     </style><div><a href="../../index.html">场景馆</a><button id="speaker"></button><button id="wide"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/></svg></button></div>`;
     if(location.protocol==='file:'||!location.pathname.includes('/pages/'))shadow.querySelector('a').remove();

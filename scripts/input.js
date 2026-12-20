@@ -7,7 +7,7 @@ function voicePanel() {
   dialog(
     'voice',
     '语音控制',
-    '<p>说场景名，例如「湖畔圣诞」「极光星河」，也可以说「下一个」「上一个」「返回场景馆」。</p>' +
+    '<p>说场景名，例如<span class="phrase">「湖畔圣诞」</span><span class="phrase">「极光星河」</span>，也可以说<span class="phrase">「下一个」</span><span class="phrase">「上一个」</span><span class="phrase">「返回场景馆」</span>。</p>' +
       (current >= 0 ? '<p>当前可以说「' + scenes[current].action + '」「打开声音」「静音」。</p>' : '') +
       (Speech
         ? '<small>每次只听一句。浏览器可能把音频发送至其识别服务，本站不保存录音。请在驻车时使用。</small><button id="listen" data-do="listen" class="primary">' +

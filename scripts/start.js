@@ -24,7 +24,7 @@ const actions = {
   next: () => step(1),
   sound: () => setSound(!sound),
   retry: () => enter(current),
-  copy: () => copy($('#contents input').value, '已复制场景网址'),
+  copy: () => copy($('#scene-url').textContent, '已复制场景网址'),
   link: () => copy('https://html.gameapi.cloud/', '已复制作品集网址'),
   douyin: () => copy(social.douyin, '已复制抖音号，打开抖音搜索即可'),
   author: () =>
@@ -33,7 +33,7 @@ const actions = {
       '关注作者',
       '<p>在抖音搜索 <b>' +
         escapeText(social.douyin) +
-        '</b>，或打开\u5c0f\u7ea2\u4e66主页，看看新场景和实车展示。</p>' +
+        '</b>，或打开<span class="phrase">\u5c0f\u7ea2\u4e66主页</span>，看看新场景和实车展示。</p>' +
         profiles()
     ),
 };

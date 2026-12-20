@@ -51,3 +51,5 @@ window.addEventListener('scene:sound', event => setSoundEnabled(event.detail));
 4. 一起提交作品目录、缩略图、`gallery.json`、生成的 `index.html` 和 `README.md`。
 
 更新界面时编辑 `scripts/layout.html`、`scripts/gallery.css`、`scripts/ui.js`、`scripts/player.js`、`scripts/input.js` 和 `scripts/start.js`。作者入口单独配置在 `scripts/site.json`。生成器会覆盖首页和 README 中标记的目录部分。
+
+新标题和文案如果出现字体子集以外的字，浏览器会用设备字体显示。可以按[字体说明](scripts/fonts/README.md)更新字形后再生成目录。

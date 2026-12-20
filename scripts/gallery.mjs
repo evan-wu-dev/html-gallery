@@ -19,6 +19,21 @@ function sync(file, content) {
   else writeFileSync(file, content);
 }
 
+// Carry the license and just the glyphs this document needs, even when downloaded.
+function face(file, name, family, weight) {
+  const data = readFileSync('scripts/fonts/' + file + '.woff2').toString('base64');
+  return `/* ${family} subset
+${read('scripts/fonts/' + family + '-OFL.txt').trim()}
+*/
+@font-face{font-family:"${name}";font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${data}) format('woff2')}`;
+}
+const homeType = [
+  face('titles', 'Park Serif', 'NotoSerifSC', '200 900'),
+  face('ui', 'Park Sans', 'NotoSansSC', '100 900'),
+].join('\n');
+const controlType = face('controls', 'Park Sans', 'NotoSansSC', 500);
+const clockType = face('clock', 'Park Clock', 'NotoSerifSC', 500);
+
 verify(Array.isArray(catalog) && catalog.length > 0, 'Expected a non-empty gallery.json array');
 for (const [i, item] of catalog.entries()) {
   const { slug, title, description } = item;
@@ -39,7 +54,8 @@ for (const [i, item] of catalog.entries()) {
   const path = dir + '/index.html';
   let page = read(path);
   if (slug !== 'christmas-lake') {
-    const controls = read('scripts/standalone.html').trim();
+    const fonts = slug === 'midnight' ? controlType + '\n' + clockType : controlType;
+    const controls = read('scripts/standalone.html').trim().replace('/* fonts */', () => fonts);
     const marker = /<!-- standalone:start -->[\s\S]*?<!-- standalone:end -->/;
     const updated = marker.test(page)
       ? page.replace(marker, () => controls)
@@ -89,7 +105,7 @@ sync(
   'index.html',
   template
     .replace('<!-- cards -->', () => cards.join('\n'))
-    .replace('/* style */', () => read('scripts/gallery.css'))
+    .replace('/* style */', () => homeType + '\n' + read('scripts/gallery.css'))
     .replace('/* catalog */', () => json(catalog))
     .replace('/* social */', () => json(JSON.parse(read('scripts/site.json'))))
     .replace('/* scripts */', () => scripts)

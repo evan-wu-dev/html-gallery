@@ -32,7 +32,7 @@
 
 [![平安夜礼物预览](pages/holy-night/preview.jpg)](https://html.gameapi.cloud/#holy-night)
 
-[打开作品](https://html.gameapi.cloud/#holy-night) · [使用说明](pages/holy-night/README.md) · [查看 HTML](pages/holy-night/index.html) · 499 KB
+[打开作品](https://html.gameapi.cloud/#holy-night) · [使用说明](pages/holy-night/README.md) · [查看 HTML](pages/holy-night/index.html) · 505 KB
 
 ### 008 · [海上日出](https://html.gameapi.cloud/#sunrise)
 
@@ -40,7 +40,7 @@
 
 [![海上日出预览](pages/sunrise/preview.jpg)](https://html.gameapi.cloud/#sunrise)
 
-[打开作品](https://html.gameapi.cloud/#sunrise) · [使用说明](pages/sunrise/README.md) · [查看 HTML](pages/sunrise/index.html) · 470 KB
+[打开作品](https://html.gameapi.cloud/#sunrise) · [使用说明](pages/sunrise/README.md) · [查看 HTML](pages/sunrise/index.html) · 477 KB
 
 ### 007 · [雨夜霓虹](https://html.gameapi.cloud/#neon-rain)
 
@@ -48,7 +48,7 @@
 
 [![雨夜霓虹预览](pages/neon-rain/preview.jpg)](https://html.gameapi.cloud/#neon-rain)
 
-[打开作品](https://html.gameapi.cloud/#neon-rain) · [使用说明](pages/neon-rain/README.md) · [查看 HTML](pages/neon-rain/index.html) · 563 KB
+[打开作品](https://html.gameapi.cloud/#neon-rain) · [使用说明](pages/neon-rain/README.md) · [查看 HTML](pages/neon-rain/index.html) · 570 KB
 
 ### 006 · [新春舞狮](https://html.gameapi.cloud/#lion-dance)
 
@@ -56,7 +56,7 @@
 
 [![新春舞狮预览](pages/lion-dance/preview.jpg)](https://html.gameapi.cloud/#lion-dance)
 
-[打开作品](https://html.gameapi.cloud/#lion-dance) · [使用说明](pages/lion-dance/README.md) · [查看 HTML](pages/lion-dance/index.html) · 1.17 MB
+[打开作品](https://html.gameapi.cloud/#lion-dance) · [使用说明](pages/lion-dance/README.md) · [查看 HTML](pages/lion-dance/index.html) · 1.18 MB
 
 ### 005 · [深海鲸梦](https://html.gameapi.cloud/#ocean)
 
@@ -64,7 +64,7 @@
 
 [![深海鲸梦预览](pages/ocean/preview.jpg)](https://html.gameapi.cloud/#ocean)
 
-[打开作品](https://html.gameapi.cloud/#ocean) · [使用说明](pages/ocean/README.md) · [查看 HTML](pages/ocean/index.html) · 349 KB
+[打开作品](https://html.gameapi.cloud/#ocean) · [使用说明](pages/ocean/README.md) · [查看 HTML](pages/ocean/index.html) · 356 KB
 
 ### 004 · [雪夜壁炉](https://html.gameapi.cloud/#fireplace)
 
@@ -72,7 +72,7 @@
 
 [![雪夜壁炉预览](pages/fireplace/preview.jpg)](https://html.gameapi.cloud/#fireplace)
 
-[打开作品](https://html.gameapi.cloud/#fireplace) · [使用说明](pages/fireplace/README.md) · [查看 HTML](pages/fireplace/index.html) · 631 KB
+[打开作品](https://html.gameapi.cloud/#fireplace) · [使用说明](pages/fireplace/README.md) · [查看 HTML](pages/fireplace/index.html) · 638 KB
 
 ### 003 · [极光星河](https://html.gameapi.cloud/#aurora)
 
@@ -80,7 +80,7 @@
 
 [![极光星河预览](pages/aurora/preview.jpg)](https://html.gameapi.cloud/#aurora)
 
-[打开作品](https://html.gameapi.cloud/#aurora) · [使用说明](pages/aurora/README.md) · [查看 HTML](pages/aurora/index.html) · 598 KB
+[打开作品](https://html.gameapi.cloud/#aurora) · [使用说明](pages/aurora/README.md) · [查看 HTML](pages/aurora/index.html) · 604 KB
 
 ### 002 · [跨年倒计时](https://html.gameapi.cloud/#midnight)
 
@@ -88,7 +88,7 @@
 
 [![跨年倒计时预览](pages/midnight/preview.jpg)](https://html.gameapi.cloud/#midnight)
 
-[打开作品](https://html.gameapi.cloud/#midnight) · [使用说明](pages/midnight/README.md) · [查看 HTML](pages/midnight/index.html) · 347 KB
+[打开作品](https://html.gameapi.cloud/#midnight) · [使用说明](pages/midnight/README.md) · [查看 HTML](pages/midnight/index.html) · 365 KB
 
 ### 001 · [湖畔圣诞](https://html.gameapi.cloud/#christmas-lake)
 
@@ -96,7 +96,7 @@
 
 [![湖畔圣诞预览](pages/christmas-lake/preview.jpg)](https://html.gameapi.cloud/#christmas-lake)
 
-[打开作品](https://html.gameapi.cloud/#christmas-lake) · [使用说明](pages/christmas-lake/README.md) · [查看 HTML](pages/christmas-lake/index.html) · 1.19 MB
+[打开作品](https://html.gameapi.cloud/#christmas-lake) · [使用说明](pages/christmas-lake/README.md) · [查看 HTML](pages/christmas-lake/index.html) · 1.20 MB
 
 <!-- gallery:end -->
 
@@ -125,3 +125,5 @@ html-gallery/
 ```
 
 首页圣诞主视觉由 AI 生成。各场景的图像来源与动态效果详见对应说明。
+
+标题和跨年倒计时使用 Noto Serif SC，界面中文使用 Noto Sans SC。每页内嵌所需字形与授权文本，下载后无需联网加载字体。详见[字体来源与更新方法](scripts/fonts/README.md)。

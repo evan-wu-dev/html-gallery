@@ -171,6 +171,8 @@ function filterCards(reset = true) {
 let lastFocus = null,
   view = '';
 function dialog(kind, title, html) {
+  clearTimeout(toastTimer);
+  $('#toast').hidden = true;
   if (layer.hidden) lastFocus = document.activeElement;
   if (view === 'voice') stopVoice();
   view = kind;
@@ -225,9 +227,9 @@ function share() {
   dialog(
     'share',
     '分享「' + s.title + '」',
-    '<p>驻车后，在车机浏览器输入</p><input readonly aria-label="场景网址" value="' +
-      link +
-      '"><div class="social"><button data-do="copy">' +
+    '<p>驻车后，在车机浏览器输入</p><div id="scene-url" role="textbox" aria-readonly="true" aria-label="场景网址" tabindex="0">' +
+      escapeText(link).replace('#', '<wbr>#') +
+      '</div><div class="social"><button data-do="copy">' +
       icon('copy') +
       '复制网址</button><a download="' +
       s.slug +

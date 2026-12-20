@@ -267,76 +267,77 @@ function clock(now){
   const seconds=max(0,Math.ceil((new Date(newYear,0,1).getTime()-now)/1000));
   return {newYear,seconds,welcome};
 }
-const serif='"Times New Roman", Georgia, serif';
-const sans='system-ui, sans-serif';
-function letters(label,center,y,spacing,s){
-  ctx.font='500 '+s+'px '+sans;
-  const width=ctx.measureText(label).width+spacing*(label.length-1);
+// Place digits in fixed-width slots so the dial stays still when 11 becomes 10.
+// The self-contained clock face is included with the standalone styles below.
+const clockFace='"Park Clock","Songti SC","Noto Serif CJK SC",serif';
+function letters(label,center,y,spacing,size){
+  ctx.font='500 '+size+'px '+clockFace;
+  const widths=Array.from(label,ch=>ctx.measureText(ch).width);
+  const width=widths.reduce((a,b)=>a+b,0)+spacing*(widths.length-1);
   let x=center-width/2;
-  for(const ch of label){
-    const w=ctx.measureText(ch).width;ctx.fillText(ch,x+w/2,y);x+=w+spacing;
+  for(let i=0;i<label.length;i++){
+    ctx.fillText(label[i],x+widths[i]/2,y);
+    x+=widths[i]+spacing;
   }
   return width;
 }
 function stampTime(t,{newYear,seconds}){
   const finish=seconds===0, last=seconds<=10;
-  const values=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
+  const values=last?[String(finish?newYear:seconds)]:
+    [Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60]
+      .map(v=>String(v).padStart(2,'0'));
+  const size=last?(finish?211:268):126;
+  const slot=size*.585, gap=50;
+  const total=values.join('').length*slot+(values.length-1)*gap;
+  const base=last?min(1,w/630):min(1.12,w/(total+92),max(.78,w/1510));
+  // Convert the minimum reading size in CSS pixels to local canvas units.
+  const px=900/(max(1,innerHeight)*base);
+  const captionSize=max(22,14*px), labelSize=max(last?29:22,15*px);
+  const top=last?-158:-max(105,58*px), below=last?157:max(99,53*px);
   ctx.save();
   ctx.translate(w*.5,342);
-  const scale=min(1.12,w/1040,max(.72,w/1530));
-  const base=last?min(1,w/630):scale;
   ctx.scale(base,base);
   ctx.textAlign='center';ctx.textBaseline='middle';
-  const recess=ctx.createRadialGradient(0,0,0,0,0,410);
-  recess.addColorStop(0,'#080b29e8');recess.addColorStop(.54,'#080928a8');recess.addColorStop(1,'#0a0f2800');
+  const recess=ctx.createRadialGradient(0,0,0,0,0,1);
+  recess.addColorStop(0,'#080b29ed');recess.addColorStop(.58,'#080928a6');recess.addColorStop(1,'#0a0f2800');
   ctx.globalCompositeOperation='source-over';ctx.fillStyle=recess;
-  ctx.globalAlpha=1;ctx.save();ctx.scale(1.25,.58);ctx.fillRect(-420,-420,840,840);ctx.restore();
-  const grad=ctx.createLinearGradient(0,last?-124:-65,0,last?115:61);
+  ctx.globalAlpha=1;ctx.save();ctx.scale(max(462,total*.81),-top*1.94);ctx.fillRect(-1,-1,2,2);ctx.restore();
+  const grad=ctx.createLinearGradient(0,-size*.38,0,size*.39);
   for(const [a,c] of [[0,'#e6a44a'],[.19,'#ffecaf'],[.4,'#fff7d4'],[.5,'#ffe69d'],[.77,'#efa656'],[1,'#ffe1a0']])grad.addColorStop(a,c);
-  const caption=finish?'HAPPY NEW YEAR':'NEW YEAR  '+newYear;
-  const top=last?-150:-max(106,78/scale);
+  const caption=finish?'HAPPY NEW YEAR':'NEW YEAR '+newYear;
   ctx.fillStyle='#ffeaba';
-  const half=letters(caption,0,top,6,last?20:max(20,13/scale))*.5;
-  const width=half+99;
+  const half=letters(caption,0,top,captionSize*.22,captionSize)*.5;
+  const width=min(half+99,w/(2*base)-10);
   for(const side of [-1,1]){
     const edge=side*(half+12),bar=ctx.createLinearGradient(edge,0,side*width,0);
     bar.addColorStop(0,'#ffe998ae');bar.addColorStop(1,'#ffc65e10');
     ctx.fillStyle=bar;ctx.fillRect(edge,top,(width-half-12)*side,1.3);
     draw(shine,side*(width-18),top,29,.92);
   }
-  const labels=['天','小时','分钟','秒'];
-  const lead=values[0]>99?26:0;
-  const cells=last?[{text:String(finish?newYear:seconds),x:0}]:values.map((value,i)=>({
-    text:String(value).padStart(2,'0'), x:(i-1.5)*191+(i===0?-lead:lead)
-  }));
-  const fontSize=last?finish?211:273:133;
-  ctx.font=fontSize+'px '+serif;ctx.textAlign='center';
-  ctx.fillStyle=grad;ctx.globalAlpha=1;
   const pulse=last&&!finish?1+.09*exp(-((wallTime%1000)/165)):1;
-  for(const {text,x} of cells){
-    ctx.save();ctx.translate(x,0);ctx.scale(pulse,pulse);
+  const labels=['天','小时','分钟','秒'];
+  let left=-total/2;
+  for(const [i,text] of values.entries()){
+    const center=left+slot*text.length/2;
+    ctx.save();ctx.translate(center,0);ctx.scale(pulse,pulse);
+    ctx.font='500 '+size+'px '+clockFace;
+    ctx.textBaseline='alphabetic';
+    ctx.fillStyle=grad;ctx.globalAlpha=1;
     ctx.shadowBlur=15*pixel*base;ctx.shadowColor='#ffa32b72';
-    ctx.fillText(text,0,4);
-    ctx.shadowBlur=0;
-    ctx.lineWidth=.7;ctx.strokeStyle='#ffeabe';ctx.strokeText(text,0,4);
+    for(let j=0;j<text.length;j++){
+      ctx.fillText(text[j],(j-(text.length-1)*.5)*slot,size*.36);
+    }
     ctx.restore();
-  }
-  if(!last){
-    for(let i=0;i<4;i++){
-      const x=cells[i].x;
-      ctx.fillStyle='#fff2ce';ctx.globalAlpha=1;
-      letters(labels[i],x,max(99,71/scale),8,max(20,13/scale));
-      if(i>0){
-        for(const y of [-20,17]){
-          const luminance=.68+.26*sin(TAU*t);
-          point(x-95,y,4.2,'#ffe0a4',luminance);
-          draw(halo('#ffb94b'),x-95,y,27,luminance);
-        }
+    ctx.fillStyle='#fff2ce';ctx.globalAlpha=1;
+    letters(last?(finish?'新年快乐':'倒计时'):labels[i],center,below,labelSize*(last ? .48 : .23),labelSize);
+    if(i>0){
+      for(const y of [-18,18]){
+        const luminance=.72+.24*sin(TAU*t),x=left-gap/2;
+        point(x,y,4.1,'#ffe0a4',luminance);
+        draw(halo('#ffb94b'),x,y,24,luminance);
       }
     }
-  }else{
-    ctx.globalAlpha=1;ctx.fillStyle='#ffeaba';
-    letters(finish?'新年快乐':'倒计时',0,150,20,26);
+    left+=slot*text.length+gap;
   }
   ctx.restore();
 }
@@ -385,6 +386,199 @@ startScene();
 })();
 </script>
 <!-- standalone:start -->
+<style>/* NotoSansSC subset
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+@font-face{font-family:"Park Sans";font-weight:500;font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAAYgABEAAAAAC0gAAAXDAAIBBgAAAAAAAAAAAAAAAAAAAAAAAAAAGYIKGyAcQgZgP1NUQVQqAEQRCAqGYIVLATYCJAMKCwoABCAFhyAHIBckGAobfglRVHJqkP0ssBtfihAokRrxULPeDIRjWVkLL4DmItzylWsN3HQ8T7/f/9Y+534xDeljSXU6zSVJNJlOYjqdDJVSLHlkXn730DbvKzosYsE8PCJS0zV8A28SqC6j6Nxt6lCeNcUqWUNNF7QP/MGvO57P2/t3tclCty6w8f/vNytijUNo+nLgEBrpi10uIpLE3yHpxOuSecpmcWke8toqsS2UuEXdKhP1bE7An4sfKWLYTeCfixb0Hjl2eAn+/WirkD82VSB/iS6B/xGdgP8TpkPeEigaq7zC/vSCqjFs0oZXtf3kgfm62wuufa0xa+HGpfHIX8v+MeG8bUPTt3INyypa53kFY3a1UI+p9WOuDh3EoxiHJfXscDigDkpP1s8lmR60bA93nNtWNNC2AN26T/24WqzFWqzFG2Gg2s1N/ZOORcrbcgucjn+Vs/jogTJUOOZ+f5mDs3kC9VX8yqlm+5rmdRAQKGvlGeuWRPQLpnFYNvfwmsi4oAhkNB2Agopp84JpC7aAfv0KZ8bY+MppW3P8w5evyqvJwKFlkT4cYwxM63ZWQSZAbgFovZ4BK0IAxmJJsOyMxDCMdUo0EBkx7yImJiTGktUfQ+VKBkgdYSxkO3t7a4K7urINVHrd4fSqNNor/ha0dXO8XQXyDR3M3dtwdS1D7e0t3q2mpYW+91Ck9vT2VgOlMiEF0rtoGsQElirY8qx13dnWDAzQdwEiiVnNFZChPPzhEAo0uS0VGMflbwPIPWGQNsTbdQU1tNB3TxfCtbUovM309bWQ7cDNjQdu7upKcbIyK76GI75+nMm2YSKUDJC6wFjIlQxNioJREEIBIBQpgOzJ0LHfdUTZDQbQ2ozjldSVUfECHMxg1HYlirTecjghEiNCzXTtmaU+Wvmi2sFRFAZGp/f1DfWJ2Su4/2uR6vat9ul0iX68UcJV1Ig5R7umNpPCjy6HrucZV0BBS0iUTjFDFUur8+odp4e0CqgX7RecZGO/417ovGn3ibqmbYTO3gTIOG58PjBTttTnIxzXlXPHb5XZSWKAQLEEoRlxj10KF6GgkDWF5OQQWQIupnKyK8Ws+z/rtqbk8I7sMJT3razoNhQPrADdF/n38u9C5d7Lqau1cLcEyUWbRr+EmS+Z02lHX0UT87r2c1LW5hqj5Tj/prq95iEq8yFul91a8RByFL3UVJnAi3uKJRgiXKx28s4SY371dTXL9jyWIsON1szf31wg7NbdYIwPsUJ0/R3LHXXLcEQ4s3/av4dPLEOuDu4OjuHqBWqOXyTw1Q7MH/txLmx6CW981mzWMB/tKWEL3kbJ/MvYmp6eZaEE9qJJE/J3bz4JxhgaMf7kDGip+k2JZGznSH8J1pOyVfvhhRgKITF9p2bMKU6zYNvRmTqA+1AAKCjC3I9udq4Uqr+IK+YzwNcx3l6AHxWzt2D5/3CdwlhTBHoVEJrX3dfUP9QkfVSgkFb6MsRvR3Y0bljfJJzbhr1TpRnAe3ISm35JMeozqQ74X9v0kx43M0x6rSaGjGQzVWTUzppxTlgp/wYSw+U/VY8+pytIEILwsKS0mAQ8fSnScMcwQiFBIoYxFSUk3LvFONLPMBAk0NprIVFIrkkYkcE5HXZQthmKVa3LoNM3R44RGgoJuGCYsgmogLhjBsaAXCB0Dv7dLcglkUR3jpqYUhE2XhyGpZU0tDWdKC0gSrxkiImj4ETOdlwfL+uQDrYWLVWL6eM5isug0AczWZuEeMzIkOe0hlDQEYNj1AO6BGRoOivj7wVLHUeI1zkY8bg0xpj7S3ILCr0ZlYQVv4CAK0wlvLsEIuyRAmcYOIScMFE6c/0hWB1dEANVkvd5zBffUjrI7MQMIVERIyr6CiBh2YaznKmri9IL5XfkXofAJtWA8Wycs9BdcQbbRMKJrkPAykkSspYbFCdwPMJLLVU18xy37TPb0RnHdbrDPwLPV/l6E2FofUvHHgA=) format('woff2')}
+/* NotoSerifSC subset
+Copyright 2012 Google Inc. All Rights Reserved.
+
+This Font Software is licensed under the SIL Open Font License,
+Version 1.1.
+
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font
+creation efforts of academic and linguistic communities, and to
+provide a free and open framework in which fonts may be shared and
+improved in partnership with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply to
+any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software
+components as distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to,
+deleting, or substituting -- in part or in whole -- any of the
+components of the Original Version, by changing formats or by porting
+the Font Software to a new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed,
+modify, redistribute, and sell modified and unmodified copies of the
+Font Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components, in
+Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the
+corresponding Copyright Holder. This restriction only applies to the
+primary font name as presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created using
+the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+@font-face{font-family:"Park Clock";font-weight:500;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}</style>
 <script>
 if(window.self===window.top){
   (() => {
@@ -393,8 +587,8 @@ if(window.self===window.top){
     document.body.append(controls);
     shadow.innerHTML=`<style>
     div{position:fixed;display:flex;gap:12px;right:4%;bottom:5%;transition:opacity .35s;z-index:60}
-    button,a{font:500 15px system-ui;color:white;cursor:pointer;display:grid;place-items:center;height:48px;min-width:48px;padding:0;border:1px solid #ffffff5c;border-radius:50px;background:#0912227d;backdrop-filter:blur(10px);text-decoration:none}
-    a{padding:0 16px}svg{width:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+    button,a{font:500 clamp(15px,1.24vw,21px)/1.4 "Park Sans","PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:white;cursor:pointer;display:grid;place-items:center;height:48px;min-width:48px;padding:0;border:1px solid #ffffff5c;border-radius:50px;background:#091222a6;backdrop-filter:blur(10px);text-decoration:none}
+    a{padding:0 18px;letter-spacing:.06em;text-shadow:0 1px 4px #020916}svg{width:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
     button[aria-pressed=true]{background:#22605dbb}.idle:not(:focus-within){opacity:0;pointer-events:none}
     </style><div><a href="../../index.html">场景馆</a><button id="speaker"></button><button id="wide"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/></svg></button></div>`;
     if(location.protocol==='file:'||!location.pathname.includes('/pages/'))shadow.querySelector('a').remove();
