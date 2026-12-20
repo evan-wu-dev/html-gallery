@@ -5,12 +5,6 @@
     "category": "节日",
     "description": "雪落湖畔，金色灯火绕着圣诞树缓缓升起。",
     "hint": "轻点放烟花，左右拖动旋转圣诞树",
-    "words": [
-      "圣诞树",
-      "圣诞节",
-      "圣诞"
-    ],
-    "action": "放烟花",
     "hero": "assets/christmas.webp",
     "featured": true,
     "closed": "圣诞树",
@@ -22,12 +16,6 @@
     "category": "节日",
     "description": "在城市天际线上空，等一场零点烟花。",
     "hint": "轻点夜空绽放烟花",
-    "words": [
-      "跨年",
-      "倒计时",
-      "新年倒计时"
-    ],
-    "action": "放烟花",
     "closed": "夜空",
     "open": "烟花"
   },
@@ -37,13 +25,6 @@
     "category": "自然",
     "description": "极光在夜幕中流动，流星划过天际。",
     "hint": "轻点天空唤起流星雨",
-    "words": [
-      "极光",
-      "星空",
-      "星河",
-      "北极光"
-    ],
-    "action": "看流星",
     "featured": true,
     "closed": "星河",
     "open": "极光"
@@ -54,12 +35,6 @@
     "category": "日常",
     "description": "窗外是漫天飞雪，屋里是噼啪作响的炉火。",
     "hint": "轻点壁炉添一把火",
-    "words": [
-      "壁炉",
-      "炉火",
-      "木屋"
-    ],
-    "action": "添火",
     "featured": true,
     "closed": "炉火",
     "open": "火雨"
@@ -70,13 +45,6 @@
     "category": "自然",
     "description": "潜入海面之下，听鲸群穿过蓝色光束。",
     "hint": "轻点唤鲸，吹出气泡",
-    "words": [
-      "深海",
-      "海底",
-      "鲸鱼",
-      "鲸梦"
-    ],
-    "action": "唤鲸",
     "featured": true,
     "closed": "鲸群",
     "open": "分游"
@@ -87,13 +55,6 @@
     "category": "节日",
     "description": "灯笼映红长街，醒狮跟着鼓点追逐绣球。",
     "hint": "轻点让醒狮跃起",
-    "words": [
-      "舞狮",
-      "新春",
-      "春节",
-      "过年"
-    ],
-    "action": "舞狮",
     "closed": "舞狮",
     "open": "灯海"
   },
@@ -103,13 +64,6 @@
     "category": "日常",
     "description": "张开手掌俯瞰霓虹之城，收拢回到雨夜街头。",
     "hint": "单指擦窗，双指张开看全城",
-    "words": [
-      "下雨",
-      "雨夜",
-      "霓虹",
-      "雨天"
-    ],
-    "action": "擦窗",
     "closed": "街道",
     "open": "城市"
   },
@@ -119,13 +73,6 @@
     "category": "自然",
     "description": "在海边等第一缕晨光，也等一群飞鸟。",
     "hint": "轻点唤起飞鸟与朝阳",
-    "words": [
-      "日出",
-      "朝阳",
-      "黎明",
-      "清晨"
-    ],
-    "action": "唤起飞鸟",
     "closed": "海面",
     "open": "朝阳"
   },
@@ -135,12 +82,6 @@
     "category": "节日",
     "description": "在平安夜拆一份闪着星光的礼物。",
     "hint": "轻点打开礼物",
-    "words": [
-      "平安夜",
-      "礼物",
-      "礼盒"
-    ],
-    "action": "拆礼物",
     "closed": "礼盒",
     "open": "惊喜"
   }

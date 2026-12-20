@@ -14,7 +14,7 @@
 
 ## 接入场景馆
 
-场景应自动开始播放，默认静音，自行处理画面触摸并支持横竖屏切换。上、下边缘各 15% 的单指横滑用于切换。双指张合、滑杆、语音和摄像头共用一个连续的张开程度。0 为收拢，1 为完全展开，中间状态可停留、可逆。场景只负责根据数值绘制，不需要访问摄像头。
+场景应自动开始播放，默认静音，自行处理画面触摸并支持横竖屏切换。上、下边缘各 15% 的单指横滑用于切换。双指张合、滑杆和摄像头共用一个连续的张开程度。0 为收拢，1 为完全展开，中间状态可停留、可逆。场景只负责根据数值绘制，不需要访问摄像头。
 
 ```js
 window.addEventListener('scene:action', () => playEffect());
@@ -26,7 +26,7 @@ window.addEventListener('scene:openness', event => setOpenness(event.detail));
 
 ## 更新目录
 
-1. 在根目录 `gallery.json` 数组末尾追加一项，顺序决定作品编号。用 `closed` 和 `open` 描述张合的两端。可选字段 `featured` 为 true 时加入顶部精选，`hero` 可以指定宽幅封面路径。每个语音别名只指向一个场景。
+1. 在根目录 `gallery.json` 数组末尾追加一项，顺序决定作品编号。用 `closed` 和 `open` 描述张合的两端。可选字段 `featured` 为 true 时加入顶部精选，`hero` 可以指定宽幅封面路径。
 
    ```json
    {
@@ -36,9 +36,7 @@ window.addEventListener('scene:openness', event => setOpenness(event.detail));
      "description": "用指尖连起一片冬夜星座。",
      "hint": "轻点连起星星",
      "closed": "星点",
-     "open": "星座",
-     "words": ["冬夜", "星座"],
-     "action": "连星星"
+     "open": "星座"
    }
    ```
 
@@ -50,7 +48,7 @@ window.addEventListener('scene:openness', event => setOpenness(event.detail));
    node scripts/gallery.mjs --check
    ```
 
-3. 通过本地 HTTP 服务检查封面、语音指令、按钮、横滑、返回和下载。另将下载文件移到空目录，断网打开，测试音效、触摸和横竖屏。脚本检查文件结构和生成结果，浏览器测试单独进行。
+3. 通过本地 HTTP 服务检查封面、按钮、横滑、返回和下载。另将下载文件移到空目录，断网打开，测试音效、触摸和横竖屏。脚本检查文件结构和生成结果，浏览器测试单独进行。
 4. 核对从 0 到 1 再回到 0 的画面，测试半开停留和双指手势。一起提交作品目录、缩略图、`gallery.json`、生成的 `index.html` 和 `README.md`。
 
 更新界面时编辑 `scripts/layout.html`、`scripts/gallery.css`、`scripts/ui.js`、`scripts/player.js`、`scripts/input.js` 和 `scripts/start.js`。作者入口单独配置在 `scripts/site.json`。生成器会覆盖首页和 README 中标记的目录部分。
@@ -58,3 +56,15 @@ window.addEventListener('scene:openness', event => setOpenness(event.detail));
 新标题和文案如果出现字体子集以外的字，浏览器会用设备字体显示。可以按[字体说明](scripts/fonts/README.md)更新字形后再生成目录。
 
 `scripts/spread.js` 处理独立页双指和方向键输入，平滑后发送事件。湖畔圣诞在自己的源工程中嵌入同一段代码。若更新张合逻辑，需先同步该页。部署时一并发布 `scripts/hands.js` 和 [assets/hands](assets/hands/README.md) 中的本地运行文件及许可。
+
+## 更新作者二维码
+
+`scripts/site.json` 中的 `douyin` 是可复制的数字账号，`xiaohongshu` 是公开主页网址。默认用抖音号生成用户搜索码。核实抖音公开主页后可添加 `douyinProfile` 字段，使用含作者标识的完整主页网址。请避开指向访客自己的 `/user/self`。
+
+仅在变更目标地址时需要安装二维码生成工具。常规构建直接使用 `scripts/qr/` 下的 SVG，并把两张码嵌入首页。发布前请从页面截图解码，核对两张码与相应链接。
+
+```sh
+npm install --no-save --no-package-lock qrcode@1.5.4
+node scripts/gallery.mjs --update-qr
+node scripts/gallery.mjs --check
+```

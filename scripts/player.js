@@ -248,12 +248,7 @@ document.addEventListener('pointermove', (e) => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     stopCamera();
-    stopVoice();
     if (sound) setSound(false);
-    if (view === 'voice') dismiss();
   }
 });
-window.addEventListener('pagehide', () => {
-  stopCamera();
-  stopVoice();
-});
+window.addEventListener('pagehide', stopCamera);

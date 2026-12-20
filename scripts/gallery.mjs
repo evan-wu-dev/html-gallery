@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
@@ -18,6 +19,33 @@ function sync(file, content) {
   if (check) verify(read(file) === content, `Outdated ${file}. Run node scripts/gallery.mjs`);
   else writeFileSync(file, content);
 }
+
+// Keep normal builds dependency-free. Refresh QR codes only when a link changes.
+const social = JSON.parse(read('scripts/site.json'));
+verify(typeof social.douyin === 'string' && /^\d+$/.test(social.douyin), 'Expected a numeric Douyin ID');
+if (social.douyinProfile) {
+  const profile = new URL(social.douyinProfile);
+  verify(profile.protocol === 'https:' && profile.hostname === 'www.douyin.com' &&
+    /^\/user\/(?!self\/?$)[\w-]+\/?$/.test(profile.pathname), 'Expected a public Douyin profile URL');
+}
+const douyin = social.douyinProfile || 'https://www.douyin.com/search/' + social.douyin + '?type=user';
+const refresh = process.argv.includes('--update-qr');
+verify(!(refresh && check), 'Run --update-qr separately from --check');
+async function qrCode(platform, url) {
+  const file = 'scripts/qr/' + platform + '.svg';
+  const description = '<desc>' + escape(url) + '</desc>';
+  if (refresh) {
+    const qr = createRequire(import.meta.url)('qrcode');
+    const svg = await qr.toString(url, { type: 'svg', margin: 4, errorCorrectionLevel: 'Q' });
+    writeFileSync(file, svg.replace('</svg>', () => description + '</svg>'));
+  }
+  const svg = read(file);
+  verify(svg.includes(description), 'Outdated ' + file + '. Run node scripts/gallery.mjs --update-qr');
+  return 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
+}
+social.douyinLink = douyin;
+social.douyinQR = await qrCode('douyin', douyin);
+social.xiaohongshuQR = await qrCode('xiaohongshu', social.xiaohongshu);
 
 // Carry the license and just the glyphs this document needs, even when downloaded.
 function face(file, name, family, weight) {
@@ -40,13 +68,9 @@ for (const [i, item] of catalog.entries()) {
   verify(typeof slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug), `Invalid slug at entry ${i + 1}`);
   verify(!seen.has(slug), `Duplicate slug: ${slug}`);
   seen.add(slug);
-  for (const key of ['title', 'description', 'category', 'hint', 'action', 'closed', 'open']) {
+  for (const key of ['title', 'description', 'category', 'hint', 'closed', 'open']) {
     verify(typeof item[key] === 'string' && item[key].trim(), `Missing ${key} for ${slug}`);
   }
-  verify(
-    Array.isArray(item.words) && item.words.every((w) => typeof w === 'string' && w.trim()),
-    'Invalid voice keywords: ' + slug
-  );
   const dir = 'pages/' + slug;
   const files = readdirSync(dir, { withFileTypes: true }).filter((f) => !f.name.startsWith('.'));
   verify(files.length === 3 && files.every((f) => f.isFile()), `Check files in ${dir}`);
@@ -111,7 +135,7 @@ sync(
     .replace('<!-- cards -->', () => cards.join('\n'))
     .replace('/* style */', () => homeType + '\n' + read('scripts/gallery.css'))
     .replace('/* catalog */', () => json(catalog))
-    .replace('/* social */', () => json(JSON.parse(read('scripts/site.json'))))
+    .replace('/* social */', () => json(social))
     .replace('/* scripts */', () => scripts)
 );
 sync(

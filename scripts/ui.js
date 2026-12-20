@@ -1,7 +1,6 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 const events = {
-  mic: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>',
   palm: '<path d="M7 12V5a1.6 1.6 0 0 1 3.2 0v6-7.5a1.65 1.65 0 1 1 3.3 0V11 5a1.6 1.6 0 1 1 3.2 0v7-4.2a1.6 1.6 0 1 1 3.2 0v7.5a7 7 0 0 1-7 6.7h-1.2c-2.7 0-4.5-1.3-6-3.7L2.6 13a1.8 1.8 0 0 1 2.9-2.1L7 13.2Z"/>',
   expand: '<path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/>',
   shrink: '<path d="M8 4v5H3m18 0h-5V4m0 16v-5h5M3 15h5v5"/>',
@@ -18,6 +17,7 @@ const events = {
   spark: '<path d="M10 3q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M19 0q.4 4 5 5-4 .4-5 5-.5-4-5-5 4-.4 5-5"/>',
   x: '<path d="m6 6 12 12M18 6 6 18"/>',
   copy: '<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>',
+  external: '<path d="M5 19 19 5M7 5h12v12"/>',
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
 };
 function icon(name) {
@@ -168,14 +168,13 @@ function filterCards(reset = true) {
   if (reset) shelf.scrollLeft = 0;
   updateArrows();
 }
-let lastFocus = null,
-  view = '';
+let lastFocus = null;
 function dialog(kind, title, html) {
   clearTimeout(toastTimer);
   $('#toast').hidden = true;
   if (layer.hidden) lastFocus = document.activeElement;
-  if (view === 'voice') stopVoice();
-  view = kind;
+  $('#panel').dataset.view = kind;
+  $('#panel').scrollTop = 0;
   $('#heading').textContent = title;
   $('#contents').innerHTML = html;
   $('#gallery').inert = player.inert = true;
@@ -185,8 +184,6 @@ function dialog(kind, title, html) {
 }
 function dismiss() {
   if (layer.hidden) return;
-  stopVoice();
-  view = '';
   layer.hidden = true;
   document.body.classList.remove('modal');
   $('#gallery').inert = current >= 0;
@@ -194,11 +191,26 @@ function dismiss() {
   if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
   if (current >= 0) reveal();
 }
-function profiles() {
-  return (
-    '<div class="social"><button data-do="douyin">复制抖音号</button><a target="_blank" rel="noopener noreferrer" href="' +
-    escapeText(social.xiaohongshu) +
-    '">\u5c0f\u7ea2\u4e66主页 ↗</a></div>'
+const redbook = '\u5c0f\u7ea2\u4e66';
+function author() {
+  const douyinAction = social.douyinProfile ? '扫码看主页' : '扫码搜索';
+  function code(platform, action, link, src) {
+    return '<a class="qr" target="_blank" rel="noopener noreferrer" href="' + escapeText(link) + '">' +
+      '<span><b>' + platform + '</b>' + action + '</span>' +
+      '<img alt="' + platform + '二维码" src="' + src + '"></a>';
+  }
+  dialog(
+    'author',
+    '关注作者',
+    '<p>扫码或轻点，看新场景和实车展示</p>' +
+    '<div class="profiles">' +
+      '<div>' + code('抖音', douyinAction, social.douyinLink, social.douyinQR) +
+        '<button data-do="douyin" title="复制抖音号" aria-label="复制抖音号 ' + social.douyin + '">' +
+          social.douyin + icon('copy') + '</button></div>' +
+      '<div>' + code(redbook, '扫码看主页', social.xiaohongshu, social.xiaohongshuQR) +
+        '<a target="_blank" rel="noopener noreferrer" href="' + escapeText(social.xiaohongshu) + '">' +
+          '打开主页' + icon('external') + '</a></div>' +
+    '</div>'
   );
 }
 async function copy(text, msg) {
@@ -237,8 +249,10 @@ function share() {
       url(i) +
       '">' +
       icon('download') +
-      '下载 HTML</a></div><small>更多场景可访问 html.gameapi.cloud</small><hr><b>关注作者，发现新场景</b>' +
-      profiles()
+      '下载 HTML</a></div><small>更多场景可访问 html.gameapi.cloud</small><hr>' +
+      '<button class="follow" data-do="author">扫码关注作者' + icon('right') + '</button>' +
+      '<div class="social"><button data-do="douyin">复制抖音号</button><a target="_blank" rel="noopener noreferrer" href="' +
+      escapeText(social.xiaohongshu) + '">' + redbook + '主页 ↗</a></div>'
   );
 }
 function initUI() {
